@@ -8,24 +8,94 @@ The source code is private. This repository documents the design: architecture,
 the storefront API reference and the database model.
 
 - **API reference** — [`docs/api`](docs/api) ([interactive Swagger UI](https://delimka.github.io/BT-e-commerce-platform-showcase/api/)), storefront routes only
+- **Architecture** — [`docs/architecture.md`](docs/architecture.md): system, request, catalog and checkout flows, state machines
 - **Database model** — [`docs/database`](docs/database/README.md): 111 tables and 164 foreign keys in 7 domains, plus [`schema.dbml`](docs/database/schema.dbml) for dbdiagram.io
 
 ## Architecture
 
 ```mermaid
-flowchart LR
-  shopper([Shopper]) --> domains[Store domains]
-  domains --> web[Storefront<br/>Next.js]
-  staff([Staff]) --> admin[Admin app<br/>Next.js]
-  web --> api[API<br/>NestJS]
-  admin --> api
-  api --> pg[(PostgreSQL)]
-  api --> redis[(Redis<br/>cache, locks, queues)]
-  redis --> worker[Worker<br/>BullMQ]
+flowchart TB
+  subgraph clients[Clients]
+    shopper([Shopper browser])
+    staff([Staff browser])
+    agent([AI agent])
+  end
+
+  proxy[Reverse proxy<br/>TLS · forwarded host]
+
+  subgraph front[Next.js applications]
+    web[Storefront<br/>Server Components<br/>TanStack Query · Zustand cart intent]
+    admin[Admin app<br/>server-side API transport]
+  end
+
+  mcp[MCP server<br/>read-only catalog tools]
+
+  subgraph api[API · NestJS modular monolith]
+    direction LR
+    ctx[Store context<br/>host → store]
+    identity[Identity<br/>better-auth sessions]
+    catalog[Catalog · Market<br/>public cache]
+    pricing[Pricing engine]
+    shipping[Shipping<br/>delivery markets · pickup points]
+    checkout[Checkout<br/>quotes · orders · payments]
+    returns[Returns]
+    documents[Order documents<br/>invoices · credit notes]
+    adminmods[Admin modules<br/>fulfilment · suppliers · content import<br/>merchandising · customers · exports]
+  end
+
+  subgraph background[Background processes]
+    direction LR
+    worker[Supplier worker<br/>BullMQ consumer]
+    loops[Scheduled loops<br/>exchange rates · price sort keys<br/>document retention]
+    indexer[Search indexer]
+    mailer[Mail worker]
+  end
+
+  subgraph data[Data]
+    pg[(PostgreSQL<br/>source of truth<br/>outboxes · leases · rate limits)]
+    redis[(Redis<br/>catalog cache · job queue)]
+    search[(OpenSearch<br/>optional)]
+  end
+
+  subgraph external[External services]
+    feeds[Supplier APIs and feeds<br/>REST · JSON · XML · CSV · XLSX · ODS]
+    payment[Payment provider]
+    carrier[Carrier<br/>pickup points · labels]
+    smtp[SMTP]
+    fx[Exchange-rate source]
+    llm[AI model provider]
+  end
+
+  shopper --> proxy --> web
+  staff --> proxy --> admin
+  agent --> mcp
+  web --> ctx
+  admin --> adminmods
+  mcp -->|catalog reads| pg
+  ctx --> identity --> catalog & checkout & returns
+  catalog --> pricing
+  checkout --> pricing & shipping & documents
+  api --> pg
+  catalog <--> redis
+  checkout <-->|redirect · webhook · read-back| payment
+  shipping --> carrier
+  adminmods -->|create · status · cancel orders| feeds
+  adminmods -->|labels| carrier
+  pg -->|queued import jobs| worker
+  worker <--> redis
+  worker -->|catalog pages| feeds
   worker --> pg
-  worker --> adapters[Supplier adapters<br/>REST · JSON · XML · CSV · manual]
-  api --> payments[Payment provider]
+  loops --> pg
+  loops --> fx
+  worker -->|AI drafts| llm
+  pg -->|outbox| indexer --> search
+  catalog -.->|when enabled| search
+  pg -->|encrypted mail outbox| mailer --> smtp
 ```
+
+Detailed diagrams in [`docs/architecture.md`](docs/architecture.md): request pipeline,
+catalog pipeline, checkout and payment sequence, and the order, fulfilment and
+return state machines.
 
 | Part | Role |
 |---|---|
@@ -63,9 +133,9 @@ flowchart LR
   supplier offer plus the store's markup rules, then market VAT.
 - **Split fulfilment.** One customer order can become several supplier orders,
   submitted and tracked by background jobs with retries.
-- **Durable state in PostgreSQL.** Redis holds cache, locks and queues only. Catalog
-  caches are keyed by store, market and catalog generation, so a catalog change
-  invalidates them without a scan.
+- **Durable state in PostgreSQL.** Redis holds the catalog cache and the job queue
+  only. Catalog caches are keyed by store, market, language and a PostgreSQL
+  invalidation clock, so a catalog change invalidates them without a scan.
 - **Bounded work.** Cursor pagination, batch-sized background jobs and indexed SQL
   filtering keep memory and query count flat as the catalog grows.
 - **Sessions.** Customer and staff sessions are separate, HttpOnly cookies with
