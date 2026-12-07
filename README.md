@@ -7,7 +7,7 @@ languages, catalog rules, content), not a fork of the backend.
 The source code is private. This repository documents the design: architecture,
 the storefront API reference and the database model.
 
-- **API reference** — [`docs/api`](docs/api) ([interactive Swagger UI](https://delima021.github.io/commerce-platform-showcase/api/)), storefront routes only
+- **API reference** — [`docs/api`](docs/api) ([interactive Swagger UI](https://delimka.github.io/BT-e-commerce-platform-showcase/api/)), storefront routes only
 - **Database model** — [`docs/database`](docs/database/README.md): 111 tables and 164 foreign keys in 7 domains, plus [`schema.dbml`](docs/database/schema.dbml) for dbdiagram.io
 
 ## Architecture
