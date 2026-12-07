@@ -1,0 +1,3205 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/products/catalog-generation": {
+      "get": {
+        "operationId": "CatalogController_generation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Lets the storefront drop its own copies of catalog data after any catalog write.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public",
+        "security": []
+      }
+    },
+    "/products/cart-allocation": {
+      "post": {
+        "operationId": "CatalogController_allocate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartAllocationBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cheapest supplier and delivery split for the cart.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/products/recommendations": {
+      "post": {
+        "operationId": "CatalogController_recommend",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationsBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Product recommendations for the cart or a product.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/products/resolve": {
+      "post": {
+        "operationId": "CatalogController_resolve",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductResolutionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Current products and prices for saved cart or wishlist selections.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/products/cart-offers": {
+      "post": {
+        "operationId": "CatalogController_cartOffers",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductResolutionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Every supplier offer for the cart's products.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/products/suggestions": {
+      "get": {
+        "operationId": "CatalogController_suggestions",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Search-as-you-type suggestions.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/products/hero": {
+      "get": {
+        "operationId": "CatalogController_hero",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 8192,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Homepage hero slides.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/products/collections/{section}": {
+      "get": {
+        "operationId": "CatalogController_collection",
+        "parameters": [
+          {
+            "name": "section",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 8192,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Products of one homepage section.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/products/featured": {
+      "get": {
+        "operationId": "CatalogController_featured",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 8192,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Featured products.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/products": {
+      "get": {
+        "operationId": "CatalogController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 8192,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "description": "Response size may adapt to a grid; limit remains the cursor's stream identity.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "brand",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 100
+              }
+            }
+          },
+          {
+            "name": "available",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
+              "type": "string"
+            }
+          },
+          {
+            "name": "withImage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 5,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sameSupplierAs",
+            "required": false,
+            "in": "query",
+            "description": "Cart offer UUID: only goods of that offer's supplier; checked by normalizeCatalogQuery.",
+            "schema": {
+              "maxLength": 36,
+              "type": "string"
+            }
+          },
+          {
+            "name": "minPrice",
+            "required": false,
+            "in": "query",
+            "description": "Whole currency units; range checked by normalizeCatalogQuery.",
+            "schema": {
+              "maxLength": 6,
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxPrice",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 6,
+              "type": "string"
+            }
+          },
+          {
+            "name": "audience",
+            "required": false,
+            "in": "query",
+            "description": "kids, women, men or unisex; checked by normalizeCatalogQuery.",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 20,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Catalog listing with search, filters, sort and cursor paging.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/products/{id}": {
+      "get": {
+        "operationId": "CatalogController_product",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One product by ID or slug.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/categories": {
+      "get": {
+        "operationId": "CategoriesController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 8192,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Category tree of the store.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/categories/{slug}/products": {
+      "get": {
+        "operationId": "CategoriesController_products",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 8192,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Products of one category.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/categories/{slug}": {
+      "get": {
+        "operationId": "CategoriesController_heading",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One category's name, path and description.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/catalog/facets": {
+      "get": {
+        "operationId": "FacetsController_list",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 35,
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryLimit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "brandLimit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "object"
+            }
+          },
+          {
+            "name": "categoryCursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 512,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandCursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 512,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandQuery",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandSection",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "pattern": "^[a-z][a-z0-9-]{0,39}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandCategory",
+            "required": false,
+            "in": "query",
+            "description": "Category slug: only that category's brands, most products first; no cursor.",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandSort",
+            "required": false,
+            "in": "query",
+            "description": "\"popular\": most visible products in this store first; no cursor.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "popular"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Filter facets (brands, prices, attributes) for a catalog query.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/catalog/brands/{slug}": {
+      "get": {
+        "operationId": "FacetsController_brand",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readable brand address words (\"wella-professionals\") to the exact brand name.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/media/{id}": {
+      "get": {
+        "operationId": "StoreMediaController_read",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One stored image of the store.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/catalog/export/sitemap": {
+      "get": {
+        "operationId": "CatalogExportController_sitemap",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Product entries for the sitemap.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/catalog/export/categories": {
+      "get": {
+        "operationId": "CatalogExportController_categories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Category entries for the sitemap.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/catalog/export/brands": {
+      "get": {
+        "operationId": "CatalogExportController_brands",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Brand entries for the sitemap.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/catalog/export/merchant": {
+      "get": {
+        "operationId": "CatalogExportController_merchant",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Product feed for merchant listings.",
+        "tags": [
+          "Catalog"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/stores/resolve": {
+      "get": {
+        "operationId": "StoresController_resolve",
+        "parameters": [
+          {
+            "name": "hostname",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 253,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Storefront configuration for a hostname.",
+        "tags": [
+          "Stores and markets"
+        ],
+        "description": "**Access:** Public",
+        "security": []
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness of the API and its dependencies.",
+        "tags": [
+          "Health"
+        ],
+        "description": "**Access:** Public",
+        "security": []
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Liveness probe.",
+        "tags": [
+          "Health"
+        ],
+        "description": "**Access:** Public",
+        "security": []
+      },
+      "servers": [
+        {
+          "url": "/"
+        }
+      ]
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness probe: database and cache reachable.",
+        "tags": [
+          "Health"
+        ],
+        "description": "**Access:** Public",
+        "security": []
+      },
+      "servers": [
+        {
+          "url": "/"
+        }
+      ]
+    },
+    "/market": {
+      "get": {
+        "operationId": "MarketController_current",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The shopper's market: delivery country, currency and available markets.",
+        "tags": [
+          "Stores and markets"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/checkout/capabilities": {
+      "get": {
+        "operationId": "CheckoutCapabilitiesController_capabilities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Whether checkout is open and which features it offers.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/checkout/cart-validation": {
+      "post": {
+        "operationId": "CheckoutController_validateCart",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartValidationBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Check the cart against current stock and prices before checkout.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/cart-validation/acknowledge": {
+      "post": {
+        "operationId": "CheckoutController_acknowledgeCart",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CartValidationBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Accept the changes found by cart validation.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/orders/{id}/document": {
+      "get": {
+        "operationId": "CheckoutController_document",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Download an order document with the guest order access.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/payment-methods": {
+      "get": {
+        "operationId": "CheckoutController_methods",
+        "parameters": [
+          {
+            "name": "country",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "amount",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Payment methods available for the store and market.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/payment-recovery": {
+      "get": {
+        "operationId": "CheckoutController_recoverPayment",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Order whose payment can be resumed after leaving the payment page.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/quotes": {
+      "post": {
+        "operationId": "CheckoutController_quote",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–128 of A-Z a-z 0-9 _ -. Same key and request return the first result.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Server-calculated totals, delivery and VAT for the cart.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/orders": {
+      "post": {
+        "operationId": "CheckoutController_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "16–128 of A-Z a-z 0-9 _ -. Same key and request return the first result.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create an order from a quote (idempotent).",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/orders/{id}": {
+      "get": {
+        "operationId": "CheckoutController_order",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "returned",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One order of the guest checkout session.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/orders/{id}/payments": {
+      "post": {
+        "operationId": "CheckoutController_payment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start a payment and get the provider redirect.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/orders/{id}/cancel": {
+      "post": {
+        "operationId": "CheckoutController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cancel an unpaid order.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/orders/{id}/cancellation-requests": {
+      "post": {
+        "operationId": "CheckoutController_requestCancellation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ask to cancel a paid order.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/orders/{id}/refund-requests": {
+      "post": {
+        "operationId": "CheckoutController_refundRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ask for a refund.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Guest token or customer session · store from host",
+        "security": [
+          {
+            "checkoutGuest": []
+          },
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/payments/webhooks/{provider}": {
+      "post": {
+        "operationId": "PaymentWebhookController_webhook",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Payment provider callback; the API re-reads the payment from the provider.",
+        "tags": [
+          "Payment webhooks"
+        ],
+        "description": "**Access:** Public",
+        "security": []
+      }
+    },
+    "/checkout/order-status/{id}/document": {
+      "get": {
+        "operationId": "OrderStatusController_document",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "orderAccess": []
+          }
+        ],
+        "summary": "Download an order document by order status link.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Public · store from host"
+      }
+    },
+    "/checkout/order-status/{id}": {
+      "get": {
+        "operationId": "OrderStatusController_read",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "orderAccess": []
+          }
+        ],
+        "summary": "Order status by order status link.",
+        "tags": [
+          "Checkout and orders"
+        ],
+        "description": "**Access:** Public · store from host"
+      }
+    },
+    "/auth/consents": {
+      "get": {
+        "operationId": "ConsentController_state",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The customer's consents.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      },
+      "post": {
+        "operationId": "ConsentController_update",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Grant or withdraw a consent.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/auth/account-deletion": {
+      "get": {
+        "operationId": "AccountDeletionController_state",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Account deletion status.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      },
+      "post": {
+        "operationId": "AccountDeletionController_remove",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Delete the account.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/auth/account-deletion/prepare": {
+      "post": {
+        "operationId": "AccountDeletionController_prepare",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Start account deletion after re-authentication.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/auth/capabilities": {
+      "get": {
+        "operationId": "IdentityController_capabilities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Available sign-in methods.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/auth/verify-email": {
+      "post": {
+        "operationId": "IdentityController_verify",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Verify an email address with a code.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/auth/{operation}": {
+      "get": {
+        "operationId": "IdentityController_operation_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign-in, sign-up, sign-out and password flows handled by the authentication library.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      },
+      "post": {
+        "operationId": "IdentityController_operation_post",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign-in, sign-up, sign-out and password flows handled by the authentication library.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      },
+      "put": {
+        "operationId": "IdentityController_operation_put",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign-in, sign-up, sign-out and password flows handled by the authentication library.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      },
+      "delete": {
+        "operationId": "IdentityController_operation_delete",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign-in, sign-up, sign-out and password flows handled by the authentication library.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      },
+      "patch": {
+        "operationId": "IdentityController_operation_patch",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign-in, sign-up, sign-out and password flows handled by the authentication library.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/identity/me": {
+      "get": {
+        "operationId": "CustomerIdentityController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Current customer session, or none.",
+        "tags": [
+          "Identity"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/returns/policy/history": {
+      "get": {
+        "operationId": "ReturnsPolicyController_history",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Earlier versions of the return policy.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/returns/policy": {
+      "get": {
+        "operationId": "ReturnsPolicyController_policy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Current return policy of the store and market.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/customer/returns": {
+      "get": {
+        "operationId": "CustomerReturnsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The customer's return cases.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/customer/returns/{id}": {
+      "get": {
+        "operationId": "CustomerReturnsController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventCursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One of the customer's return cases.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/checkout/orders/{order}/returns": {
+      "get": {
+        "operationId": "OrderReturnsController_context[0]",
+        "parameters": [
+          {
+            "name": "order",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customerSession": []
+          },
+          {
+            "checkoutGuest": []
+          },
+          {
+            "orderAccess": []
+          }
+        ],
+        "summary": "Return options of an order.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host"
+      },
+      "post": {
+        "operationId": "OrderReturnsController_submit[0]",
+        "parameters": [
+          {
+            "name": "order",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customerSession": []
+          },
+          {
+            "checkoutGuest": []
+          },
+          {
+            "orderAccess": []
+          }
+        ],
+        "summary": "Open a return case for the order.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host"
+      }
+    },
+    "/checkout/order-status/{order}/returns": {
+      "get": {
+        "operationId": "OrderReturnsController_context[1]",
+        "parameters": [
+          {
+            "name": "order",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customerSession": []
+          },
+          {
+            "checkoutGuest": []
+          },
+          {
+            "orderAccess": []
+          }
+        ],
+        "summary": "Return options of an order.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host"
+      },
+      "post": {
+        "operationId": "OrderReturnsController_submit[1]",
+        "parameters": [
+          {
+            "name": "order",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customerSession": []
+          },
+          {
+            "checkoutGuest": []
+          },
+          {
+            "orderAccess": []
+          }
+        ],
+        "summary": "Open a return case for the order.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host"
+      }
+    },
+    "/checkout/orders/{order}/returns/{id}": {
+      "get": {
+        "operationId": "OrderReturnsController_detail[0]",
+        "parameters": [
+          {
+            "name": "order",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventCursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customerSession": []
+          },
+          {
+            "checkoutGuest": []
+          },
+          {
+            "orderAccess": []
+          }
+        ],
+        "summary": "One return case of the order.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host"
+      }
+    },
+    "/checkout/order-status/{order}/returns/{id}": {
+      "get": {
+        "operationId": "OrderReturnsController_detail[1]",
+        "parameters": [
+          {
+            "name": "order",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventCursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "customerSession": []
+          },
+          {
+            "checkoutGuest": []
+          },
+          {
+            "orderAccess": []
+          }
+        ],
+        "summary": "One return case of the order.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host"
+      }
+    },
+    "/checkout/orders/{order}/returns/{id}/photos": {
+      "post": {
+        "operationId": "OrderReturnsController_photo[0]",
+        "parameters": [
+          {
+            "name": "order",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customerSession": []
+          },
+          {
+            "checkoutGuest": []
+          },
+          {
+            "orderAccess": []
+          }
+        ],
+        "summary": "Attach a photo to a return case.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host"
+      }
+    },
+    "/checkout/order-status/{order}/returns/{id}/photos": {
+      "post": {
+        "operationId": "OrderReturnsController_photo[1]",
+        "parameters": [
+          {
+            "name": "order",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customerSession": []
+          },
+          {
+            "checkoutGuest": []
+          },
+          {
+            "orderAccess": []
+          }
+        ],
+        "summary": "Attach a photo to a return case.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host"
+      }
+    },
+    "/checkout/return-access": {
+      "post": {
+        "operationId": "ReturnAccessController_request",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "summary": "Request access to an order's returns by order reference and email.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/checkout/withdrawal-declarations": {
+      "post": {
+        "operationId": "ReturnAccessController_declare",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Submit a withdrawal declaration without an account.",
+        "tags": [
+          "Returns"
+        ],
+        "description": "**Access:** Public · store from host",
+        "security": []
+      }
+    },
+    "/customer/profile": {
+      "get": {
+        "operationId": "CustomerProfileController_profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The customer's profile.",
+        "tags": [
+          "Customer account"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "CustomerProfileController_updateProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Update the customer's profile.",
+        "tags": [
+          "Customer account"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/customer/addresses": {
+      "get": {
+        "operationId": "CustomerAddressesController_addresses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Saved addresses.",
+        "tags": [
+          "Customer account"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "CustomerAddressesController_addAddress",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Add an address.",
+        "tags": [
+          "Customer account"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/customer/addresses/{id}/{operation}": {
+      "post": {
+        "operationId": "CustomerAddressesController_address",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "operation",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Update, delete or set the default address (`operation`: update, delete, default).",
+        "tags": [
+          "Customer account"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/customer/shopping": {
+      "get": {
+        "operationId": "CustomerShoppingController_state",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Saved cart and wishlist.",
+        "tags": [
+          "Customer account"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/customer/shopping/{operation}": {
+      "post": {
+        "operationId": "CustomerShoppingController_mutate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change the saved cart or wishlist (`operation`: cart/add, cart/quantity, cart/remove, cart/clear, wishlist/add, wishlist/remove, wishlist/clear).",
+        "tags": [
+          "Customer account"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/customer/orders/{id}/document": {
+      "get": {
+        "operationId": "CustomerOrdersController_document",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Download a document of the customer's order.",
+        "tags": [
+          "Customer account"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/customer/orders": {
+      "get": {
+        "operationId": "CustomerOrdersController_orderList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The customer's orders.",
+        "tags": [
+          "Customer account"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    },
+    "/customer/orders/{id}": {
+      "get": {
+        "operationId": "CustomerOrdersController_order",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "One of the customer's orders.",
+        "tags": [
+          "Customer account"
+        ],
+        "description": "**Access:** Customer session",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Multi-store Commerce API",
+    "description": "Storefront API of a multi-store commerce platform: one NestJS backend serves every\nstorefront domain. This is a read-only reference generated from the running code;\nthe Admin API is not published. Paths are relative to `/api` (Health to `/`).\n\n<details open>\n<summary><b>Request scope: store, market, language, money</b></summary>\n\n- **Store** — resolved from the request host through a `store_domains` table. Every\n  read and write is limited to that store; an unknown host is refused.\n- **Market** (delivery country and currency) — the shopper's market cookie, else a\n  country header from a trusted proxy, else the store's default market.\n- **Language** — the `locale` query or body field; unsupported values fall back to\n  the store's default language.\n- **Money** — integer minor units with an ISO currency:\n  `{ \"amount\": 2567, \"currency\": \"EUR\" }` is 25.67 €. Prices, totals, VAT, stock and\n  payment state sent by a client are never trusted; the API recalculates them.\n\n</details>\n\n<details>\n<summary><b>Access levels and sessions</b></summary>\n\n| Level | Sent as | Rules |\n|---|---|---|\n| Public | — | Catalog reads are cached per store and market. |\n| Guest checkout | `x-checkout-guest` header (64 hex) | The buyer is this token within this store. The storefront keeps it in an HttpOnly cookie and forwards it. If a session is also present, the session wins. |\n| Order access | `x-order-access` header (64 hex) | Reads one order's status and documents and opens returns. It never pays, cancels or edits. |\n| Customer | session cookie | Valid 7 days from sign-in, not extended by activity; \"remember me\" off ends it with the browser session. Unverified email or missing consents: `401 account_terms_required` on checkout. |\n\n**Writes with a customer session** must come from the storefront itself: `Origin`\nequal to the store origin, `Sec-Fetch-Site` absent or `same-origin`, and\n`Content-Type: application/json`; otherwise `403 invalid_origin` or `400 json_required`.\n\nIn production every session cookie is `HttpOnly`, `Secure`, `SameSite=Lax` and uses\nthe `__Host-` prefix (bound to the exact host, no `Domain`).\n\n</details>\n\n<details>\n<summary><b>Headers</b></summary>\n\n| Header | Where | Meaning |\n|---|---|---|\n| `x-checkout-guest` | checkout, returns | Guest checkout token (64 hex). |\n| `x-checkout-owner: guest` | checkout | Continue as guest although an expired session cookie is present. |\n| `x-order-access` | order status, returns | Order status token (64 hex). |\n| `Idempotency-Key` | `POST /checkout/quotes`, `POST /checkout/orders` | Required. The same key with the same request returns the first result; with a different request, `409 idempotency_conflict`. |\n\n</details>\n\n<details>\n<summary><b>Main flows</b></summary>\n\n**Guest checkout**\n1. `POST /checkout/cart-validation` — current stock and prices for the cart; accept changes with `/cart-validation/acknowledge`.\n2. `POST /checkout/quotes` + `Idempotency-Key` — server totals, delivery and VAT; returns the quote ID and version.\n3. `POST /checkout/orders` + `Idempotency-Key` — `quoteId`, `version`, `contact`, `address`, `acceptQuote: true`.\n4. `POST /checkout/orders/{id}/payments` — returns the payment provider redirect.\n5. The provider calls `POST /payments/webhooks/{provider}`; the API reads the payment back from the provider before changing the order.\n6. `GET /checkout/orders/{id}` — order and payment state.\n\n**Customer session** — `POST /auth/sign-in/email` sets the session cookie,\n`GET /identity/me` reads it, `POST /auth/sign-out` ends it. `/auth/{operation}`\nalso covers sign-up, social sign-in, password reset, email verification, password\nchange and revoking other sessions.\n\n**Guest returns** — `POST /checkout/return-access` (order reference + email) emails\nan access link; with its token, `/checkout/order-status/{order}/returns` opens and\ntracks return cases.\n\n</details>\n\n<details>\n<summary><b>Responses, errors, paging and limits</b></summary>\n\nErrors use one shape; `message` is a stable code, or the list of failed fields for\nvalidation errors:\n\n```json\n{ \"statusCode\": 401, \"error\": \"Unauthorized\", \"message\": \"guest_access_required\" }\n```\n\n| Status | Typical `message` |\n|---|---|\n| 400 | field list, `json_required`, `idempotency_key_required` |\n| 401 | `guest_access_required`, `authentication_required`, `account_terms_required` |\n| 403 | `invalid_origin` |\n| 404 | not found — including records of another store |\n| 409 | `idempotency_conflict` |\n| 429 | `rate_limited` |\n\n- **Paging** — lists return `pageInfo.nextCursor`; send it back as `cursor` with the\n  same `limit` and filters. No cursor means the last page.\n- **Rate limits** — checkout allows 60 requests a minute per buyer and 600 per IP\n  address; sign-in and sign-up have their own limits.\n- **Schemas** — request bodies come from class-validator DTOs; responses are untyped\n  in this reference.\n\n</details>",
+    "version": "1",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Health",
+      "description": "`/` · Liveness and readiness probes for the process manager and load balancer."
+    },
+    {
+      "name": "Stores and markets",
+      "description": "`/api` · Storefront resolution from the request host and the shopper's market (delivery country, currency)."
+    },
+    {
+      "name": "Catalog",
+      "description": "`/api` · Products, categories, brands, facets, media and feeds of the store resolved from the host. Prices are calculated server-side for the shopper's market."
+    },
+    {
+      "name": "Returns",
+      "description": "`/api` · Return policy, withdrawal declarations and return cases for guests (order access) and signed-in customers."
+    },
+    {
+      "name": "Checkout and orders",
+      "description": "`/api` · Cart validation, quotes, order creation, payments and guest order status. Totals are always recalculated by the API."
+    },
+    {
+      "name": "Payment webhooks",
+      "description": "`/api` · Provider callbacks. A webhook only triggers a verified read back from the provider."
+    },
+    {
+      "name": "Customer account",
+      "description": "`/api` · Profile, addresses, saved cart and wishlist, and order history of the signed-in customer."
+    },
+    {
+      "name": "Identity",
+      "description": "`/api` · Customer session, consents, email verification and account deletion."
+    }
+  ],
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "customerSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "bt-commerce.a1"
+      },
+      "checkoutGuest": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-checkout-guest",
+        "description": "Guest checkout token: 64 lowercase hex characters."
+      },
+      "orderAccess": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-order-access",
+        "description": "Token from the order status link."
+      }
+    },
+    "schemas": {
+      "ProductSelectionDto": {
+        "type": "object",
+        "properties": {
+          "offerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 99
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "CartAllocationBodyDto": {
+        "type": "object",
+        "properties": {
+          "lockedKeys": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          "selections": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSelectionDto"
+            }
+          },
+          "candidate": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSelectionDto"
+            }
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35
+          }
+        },
+        "required": [
+          "selections"
+        ]
+      },
+      "RecommendationsBodyDto": {
+        "type": "object",
+        "properties": {
+          "placement": {
+            "type": "string",
+            "enum": [
+              "product-detail",
+              "cart"
+            ]
+          },
+          "productIds": {
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "offerIds": {
+            "uniqueItems": true,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35
+          }
+        },
+        "required": [
+          "placement",
+          "productIds"
+        ]
+      },
+      "ProductResolutionBodyDto": {
+        "type": "object",
+        "properties": {
+          "selections": {
+            "minItems": 1,
+            "maxItems": 25,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSelectionDto"
+            }
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35
+          }
+        },
+        "required": [
+          "selections"
+        ]
+      },
+      "CheckoutItemDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "offerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 99
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "CartValidationBodyDto": {
+        "type": "object",
+        "properties": {
+          "retry": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckoutItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "DeliveryChoiceDto": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[\\w:-]+$"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "home",
+              "pickup"
+            ]
+          },
+          "pickupPointId": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}\\d{3,10}$"
+          }
+        },
+        "required": [
+          "groupId",
+          "method"
+        ]
+      },
+      "DeliveryAddressDto": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "postalCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "street": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "additional": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "country",
+          "city",
+          "postalCode",
+          "street"
+        ]
+      },
+      "QuoteBodyDto": {
+        "type": "object",
+        "properties": {
+          "delivery": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryChoiceDto"
+            }
+          },
+          "locale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 35
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckoutItemDto"
+            }
+          },
+          "address": {
+            "$ref": "#/components/schemas/DeliveryAddressDto"
+          }
+        },
+        "required": [
+          "locale",
+          "items",
+          "address"
+        ]
+      },
+      "LegalAcceptanceDto": {
+        "type": "object",
+        "properties": {
+          "privacyNoticeVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "policyVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "termsVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "policyVersion",
+          "termsVersion"
+        ]
+      },
+      "CartSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "generation": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "productId",
+          "generation"
+        ]
+      },
+      "ContactDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "phone": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "email",
+          "firstName",
+          "lastName",
+          "phone"
+        ]
+      },
+      "OrderBodyDto": {
+        "type": "object",
+        "properties": {
+          "legalAcceptance": {
+            "$ref": "#/components/schemas/LegalAcceptanceDto"
+          },
+          "cartSnapshot": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartSnapshotDto"
+            }
+          },
+          "quoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "number",
+            "minimum": 1
+          },
+          "contact": {
+            "$ref": "#/components/schemas/ContactDto"
+          },
+          "address": {
+            "$ref": "#/components/schemas/DeliveryAddressDto"
+          },
+          "acceptQuote": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "quoteId",
+          "version",
+          "contact",
+          "address",
+          "acceptQuote"
+        ]
+      },
+      "PaymentBodyDto": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "paymentInitiation",
+              "cardPayments",
+              "applePay",
+              "googlePay",
+              "wallet",
+              "buyNowPayLater"
+            ]
+          },
+          "bankCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        }
+      }
+    }
+  }
+}

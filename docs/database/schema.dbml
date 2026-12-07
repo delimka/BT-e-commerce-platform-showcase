@@ -1,0 +1,1931 @@
+// Generated from the platform's PostgreSQL migrations; Admin tables omitted.
+// Open in https://dbdiagram.io (Import > DBML) or any DBML viewer.
+
+Table auth_account_consents {
+  user_id uuid [not null]
+  terms_version text [not null]
+  privacy_version text [not null]
+  accepted_at "timestamp with time zone" [not null, default: `now()`]
+  accepted_store_id uuid [not null]
+
+  indexes {
+    (user_id, terms_version, privacy_version) [pk]
+  }
+}
+
+Table auth_account_deletion_intents {
+  intent_hash "character(64)" [pk, not null]
+  user_id uuid [not null, unique]
+  store_id uuid [not null]
+  origin text [not null]
+  session_id uuid [not null]
+  method text [not null]
+  google_account_id text
+  oauth_state_hash "character(64)"
+  verified_session_id uuid
+  verified_at "timestamp with time zone"
+  expires_at "timestamp with time zone" [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  provider_id text [not null, default: `'google'::text`]
+}
+
+Table auth_account_deletion_receipts {
+  intent_hash "character(64)" [pk, not null]
+  store_id uuid [not null]
+  origin text [not null]
+  completed_at "timestamp with time zone" [not null, default: `now()`]
+  expires_at "timestamp with time zone" [not null]
+}
+
+Table auth_accounts {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  user_id uuid [not null]
+  provider_id text [not null]
+  account_id text [not null]
+  access_token text
+  refresh_token text
+  id_token text
+  access_token_expires_at "timestamp with time zone"
+  refresh_token_expires_at "timestamp with time zone"
+  scope text
+  password text
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (provider_id, account_id) [unique]
+  }
+}
+
+Table auth_email_codes {
+  store_id uuid [not null]
+  email_hash "character(64)" [not null]
+  code_hash "character(64)" [not null]
+  token_ciphertext text
+  expires_at "timestamp with time zone" [not null]
+  attempts integer [not null, default: `0`]
+  consumed_at "timestamp with time zone"
+
+  indexes {
+    (store_id, email_hash) [pk]
+  }
+}
+
+Table auth_email_consumption {
+  token_hash "character(64)" [pk, not null]
+  expires_at "timestamp with time zone" [not null]
+  consumed_at "timestamp with time zone"
+}
+
+Table auth_mail_outbox {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  payload_ciphertext text
+  state text [not null, default: `'pending'::text`]
+  attempts integer [not null, default: `0`]
+  available_at "timestamp with time zone" [not null, default: `now()`]
+  lease_until "timestamp with time zone"
+  claim_id uuid
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  recipient_hash "character(64)"
+  expires_at "timestamp with time zone"
+  store_id uuid
+}
+
+Table auth_marketing_preferences {
+  user_id uuid [pk, not null]
+  opted_in boolean [not null, default: `false`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  updated_store_id uuid [not null]
+}
+
+Table auth_rate_limits {
+  store_id uuid [not null]
+  actor_hash "character(64)" [not null]
+  operation text [not null]
+  window_start "timestamp with time zone" [not null]
+  count integer [not null]
+
+  indexes {
+    (store_id, actor_hash, operation, window_start) [pk]
+  }
+}
+
+Table auth_sessions {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  token text [not null, unique]
+  user_id uuid [not null]
+  store_id uuid [not null]
+  expires_at "timestamp with time zone" [not null]
+  ip_address text
+  user_agent text
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+}
+
+Table auth_test_mail {
+  id bigint [pk, not null]
+  recipient text [not null]
+  kind text [not null]
+  code text [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  verification_token text
+}
+
+Table auth_users {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  name text [not null]
+  email text [not null, unique]
+  email_verified boolean [not null, default: `false`]
+  image text
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+}
+
+Table auth_verifications {
+  id text [pk, not null, default: `(gen_random_uuid())::text`]
+  identifier text [not null]
+  value text [not null]
+  expires_at "timestamp with time zone" [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+}
+
+Table catalog_content_import_jobs {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  actor_id uuid [not null]
+  name text [not null]
+  digest text [not null]
+  content bytea
+  columns jsonb [not null]
+  selected_columns jsonb [not null, default: `'[]'::jsonb`]
+  mode text [not null, default: `'preview'::text`]
+  status text [not null, default: `'uploaded'::text`]
+  version integer [not null, default: `1`]
+  cursor_row integer [not null, default: `1`]
+  statistics jsonb [not null, default: `'{}'::jsonb`]
+  issues jsonb [not null, default: `'[]'::jsonb`]
+  error_code text
+  lease_token uuid
+  lease_expires_at "timestamp with time zone"
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  finished_at "timestamp with time zone"
+}
+
+Table catalog_content_import_seen {
+  job_id uuid [not null]
+  mode text [not null]
+  identifier text [not null]
+
+  indexes {
+    (job_id, mode, identifier) [pk]
+  }
+}
+
+Table catalog_price_sort_keys {
+  store_id uuid [not null]
+  country text [not null]
+  product_id uuid [not null]
+  amount numeric [not null]
+  refreshed_at "timestamp with time zone" [not null]
+  compare_at numeric
+
+  indexes {
+    (store_id, country, product_id) [pk]
+  }
+}
+
+Table catalog_price_sort_refreshes {
+  store_id uuid [not null]
+  country text [not null]
+  completed_at "timestamp with time zone" [not null]
+  products integer [not null]
+
+  indexes {
+    (store_id, country) [pk]
+  }
+}
+
+Table categories {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  parent_id uuid
+  slug text [not null, unique]
+  name text [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  content_locale text
+  seo_status text [not null, default: `'draft'::text`]
+}
+
+Table category_translations {
+  category_id uuid [not null]
+  locale text [not null]
+  name text
+  seo_title text
+  seo_description text
+  translation_status text [not null, default: `'draft'::text`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (category_id, locale) [pk]
+  }
+}
+
+Table checkout_quotes {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  guest_hash "character(64)" [not null]
+  version integer [not null, default: `1`]
+  snapshot jsonb [not null]
+  routing jsonb [not null]
+  expires_at "timestamp with time zone" [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, id) [unique]
+  }
+}
+
+Table checkout_rate_limits {
+  store_id uuid [not null]
+  actor_hash "character(64)" [not null]
+  window_start "timestamp with time zone" [not null]
+  count integer [not null]
+
+  indexes {
+    (store_id, actor_hash, window_start) [pk]
+  }
+}
+
+Table credit_note_sequences {
+  issuer_registration text [not null]
+  year integer [not null]
+  last_number bigint [not null]
+
+  indexes {
+    (issuer_registration, year) [pk]
+  }
+}
+
+Table customer_addresses {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  customer_id uuid [not null]
+  label text [not null]
+  first_name text [not null]
+  last_name text [not null]
+  phone text
+  address jsonb [not null]
+  region text
+  is_default boolean [not null, default: `false`]
+  version integer [not null, default: `1`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+}
+
+Table customer_cart_items {
+  store_id uuid [not null]
+  customer_id uuid [not null]
+  product_id uuid [not null]
+  variant_id uuid [not null]
+  quantity integer [not null]
+  generation_id uuid [not null, default: `gen_random_uuid()`]
+  preferred_offer_id uuid
+
+  indexes {
+    (store_id, customer_id, product_id, variant_id) [pk]
+  }
+}
+
+Table customer_shopping {
+  store_id uuid [not null]
+  customer_id uuid [not null]
+  version integer [not null, default: `1`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, customer_id) [pk]
+  }
+}
+
+Table customer_shopping_receipts {
+  store_id uuid [not null]
+  customer_id uuid [not null]
+  operation text [not null]
+  key text [not null]
+  request_hash "character(64)" [not null]
+  receipt jsonb
+  created_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, customer_id, operation, key) [pk]
+  }
+}
+
+Table customer_wishlist_items {
+  store_id uuid [not null]
+  customer_id uuid [not null]
+  product_id uuid [not null]
+
+  indexes {
+    (store_id, customer_id, product_id) [pk]
+  }
+}
+
+Table customers {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  email text [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  auth_user_id uuid [unique]
+  phone text
+  preferred_locale text
+}
+
+Table development_supplier_import_runs {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  supplier_id uuid [not null]
+  source_run_id uuid [not null]
+  store_id uuid [not null]
+  category_id uuid [not null]
+  mode text [not null]
+  config_key text [not null]
+  cursor uuid
+  checkpoint_version integer [not null, default: `0`]
+  processed integer [not null, default: `0`]
+  linked integer [not null, default: `0`]
+  created integer [not null, default: `0`]
+  status text [not null, default: `'running'::text`]
+  lease_token uuid
+  lease_expires_at "timestamp with time zone"
+  created_at "timestamp with time zone" [not null, default: `clock_timestamp()`]
+
+  indexes {
+    (source_run_id, store_id, config_key) [unique]
+  }
+}
+
+Table discovery_applied {
+  generation_id uuid [not null]
+  product_id uuid [not null]
+  revision bigint [not null]
+  applied_at "timestamp with time zone" [not null, default: `clock_timestamp()`]
+
+  indexes {
+    (generation_id, product_id) [pk]
+  }
+}
+
+Table discovery_control {
+  singleton boolean [pk, not null, default: `true`]
+  capture_enabled boolean [not null, default: `false`]
+}
+
+Table discovery_dependencies {
+  dependency_key text [pk, not null]
+  kind text [not null]
+  scope_id uuid [not null]
+  detail_id uuid
+  revision bigint [not null, default: `1`]
+  cursor text
+  completed boolean [not null, default: `false`]
+  attempts integer [not null, default: `0`]
+  next_attempt_at "timestamp with time zone" [not null, default: `now()`]
+  error_code text
+}
+
+Table discovery_generations {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  index_name text [not null, unique]
+  policy text [not null]
+  locales text[] [not null]
+  state text [not null, default: `'building'::text`]
+  upper_id uuid
+  backfill_cursor uuid
+  backfill_complete boolean [not null, default: `false`]
+  document_products bigint [not null, default: `0`]
+  checkpoint bigint [not null, default: `0`]
+  source_boundary bigint [not null, default: `0`]
+  reconciled_event bigint [not null, default: `0`]
+  reconcile_phase text [not null, default: `'products'::text`]
+  reconcile_cursor uuid
+  reconcile_checkpoint bigint [not null, default: `0`]
+  source_watermark bigint
+  promotion_nonce uuid
+  previous_generation uuid
+  health_verified_at "timestamp with time zone"
+  error_code text
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  activated_at "timestamp with time zone"
+}
+
+Table discovery_index_failures {
+  generation_id uuid [not null]
+  product_id uuid [not null]
+  revision bigint [not null]
+  attempts integer [not null, default: `1`]
+  permanent boolean [not null, default: `false`]
+  next_attempt_at "timestamp with time zone" [not null, default: `now()`]
+  error_code text [not null]
+
+  indexes {
+    (generation_id, product_id) [pk]
+  }
+}
+
+Table discovery_outbox {
+  product_id uuid [pk, not null]
+  revision bigint [not null]
+  attempts integer [not null, default: `0`]
+  next_attempt_at "timestamp with time zone" [not null, default: `now()`]
+  dead_lettered_at "timestamp with time zone"
+  error_code text
+}
+
+Table discovery_repair_requests {
+  generation_id uuid [not null]
+  product_id uuid [not null]
+  requested_at "timestamp with time zone" [not null, default: `now()`]
+  processed_at "timestamp with time zone"
+
+  indexes {
+    (generation_id, product_id) [pk]
+  }
+}
+
+Table discovery_sessions {
+  id uuid [pk, not null]
+  generation_id uuid [not null]
+  store_id uuid [not null]
+  scope_hash text [not null]
+  pit_id text
+  expires_at "timestamp with time zone" [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  active_readers integer [not null, default: `0`]
+  closing boolean [not null, default: `false`]
+}
+
+Table discovery_sources {
+  product_id uuid [pk, not null]
+  revision bigint [not null]
+  event_id bigint [not null]
+  changed_in xid8 [not null]
+  changed_at "timestamp with time zone" [not null, default: `clock_timestamp()`]
+}
+
+Table exchange_rates {
+  provider text [not null]
+  base_currency "character(3)" [not null]
+  currency "character(3)" [not null]
+  rate_date date [not null]
+  units_per_eur "numeric(20,10)" [not null]
+  fetched_at "timestamp with time zone" [not null, default: `clock_timestamp()`]
+
+  indexes {
+    (provider, base_currency, currency, rate_date) [pk]
+  }
+}
+
+Table idempotency_keys {
+  store_id uuid [not null]
+  scope text [not null]
+  key text [not null]
+  request_hash text [not null]
+  response_status integer
+  response_body jsonb
+  expires_at "timestamp with time zone" [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, scope, key) [pk]
+  }
+}
+
+Table invoice_sequences {
+  issuer_registration text [not null]
+  year integer [not null]
+  last_number bigint [not null]
+
+  indexes {
+    (issuer_registration, year) [pk]
+  }
+}
+
+Table merchandising_ai_runs {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  actor_id uuid [not null]
+  provider text [not null]
+  model text [not null]
+  request jsonb [not null]
+  status text [not null, default: `'queued'::text`]
+  result jsonb
+  error_code text
+  cost_micros bigint [not null, default: `0`]
+  attempts integer [not null, default: `0`]
+  lease_token uuid
+  lease_expires_at "timestamp with time zone"
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  finished_at "timestamp with time zone"
+  published_at "timestamp with time zone"
+}
+
+Table merchandising_ai_spend {
+  month date [pk, not null]
+  cost_micros bigint [not null, default: `0`]
+}
+
+Table order_cancellation_requests {
+  store_id uuid [not null]
+  order_id uuid [not null]
+  requested_at "timestamp with time zone" [not null, default: `now()`]
+  status text [not null, default: `'requested'::text`]
+
+  indexes {
+    (store_id, order_id) [pk]
+  }
+}
+
+Table order_credit_notes {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  order_id uuid [not null]
+  invoice_id uuid [not null]
+  issuer_registration text [not null]
+  number text [not null]
+  issued_at "timestamp with time zone" [not null, default: `now()`]
+  issued_by uuid
+  gross_minor bigint [not null]
+  snapshot jsonb [not null]
+  pdf bytea [not null]
+  purge_after "timestamp with time zone" [not null, default: `commerce_document_deadline(now())`]
+
+  indexes {
+    (issuer_registration, number) [unique]
+  }
+}
+
+Table order_events {
+  id bigint [pk, not null]
+  store_id uuid [not null]
+  order_id uuid [not null]
+  kind text [not null]
+  from_status text
+  to_status text [not null]
+  reference text
+  created_at "timestamp with time zone" [not null, default: `now()`]
+}
+
+Table order_fulfillment_drafts {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  order_id uuid [not null]
+  kind text [not null]
+  target_id uuid [not null]
+  version integer [not null, default: `1`]
+  status text [not null, default: `'draft'::text`]
+  details jsonb [not null]
+  items jsonb [not null]
+  quote jsonb
+  external_order_id text
+  environment text
+  credential_fingerprint text
+  error_code text
+  confirmed_by uuid
+  confirmed_at "timestamp with time zone"
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, order_id, kind, target_id) [unique]
+  }
+
+  Note: 'Operator-confirmed immutable submission snapshots; not an automatic payment-triggered outbox'
+}
+
+Table order_fulfillment_provider_log {
+  id bigint [pk, not null]
+  store_id uuid [not null]
+  order_id uuid [not null]
+  draft_id uuid [not null]
+  action text [not null]
+  provider text [not null]
+  method text [not null]
+  endpoint text [not null]
+  request_body text
+  http_status integer
+  duration_ms integer [not null]
+  response_body text
+  error text
+  actor_id uuid
+  created_at "timestamp with time zone" [not null, default: `now()`]
+
+  Note: 'Redacted, bounded provider request/response log per fulfillment draft; diagnostic, never a source of order truth'
+}
+
+Table order_invoices {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  order_id uuid [not null]
+  issuer_registration text [not null]
+  number text [not null]
+  issued_at "timestamp with time zone" [not null, default: `now()`]
+  issued_by uuid
+  snapshot jsonb
+  pdf bytea
+  purge_after "timestamp with time zone" [not null, default: `commerce_document_deadline(now())`]
+  content_erased_at "timestamp with time zone"
+
+  indexes {
+    (issuer_registration, number) [unique]
+    (store_id, order_id) [unique]
+  }
+}
+
+Table order_items {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  order_id uuid [not null]
+  variant_id uuid
+  supplier_offer_id uuid
+  product_name text [not null]
+  quantity integer [not null]
+  unit_price_minor bigint
+  line_total_minor bigint
+  product_id uuid
+  sku_snapshot text
+  currency "character(3)"
+  item_snapshot jsonb
+}
+
+Table order_notifications {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  order_id uuid [not null]
+  kind text [not null]
+  event_key text [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  enqueued_at "timestamp with time zone"
+  cancelled_at "timestamp with time zone"
+  attempts integer [not null, default: `0`]
+  available_at "timestamp with time zone" [not null, default: `now()`]
+  lease_until "timestamp with time zone"
+
+  indexes {
+    (store_id, order_id, event_key) [unique]
+  }
+}
+
+Table order_payment_work {
+  store_id uuid [not null]
+  order_id uuid [pk, not null]
+  mail_enqueued_at "timestamp with time zone"
+  lease_until "timestamp with time zone"
+  attempts integer [not null, default: `0`]
+  next_attempt_at "timestamp with time zone" [not null, default: `now()`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+}
+
+Table order_shipments {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  order_id uuid [not null]
+  supplier_id uuid [not null]
+  group_key text [not null]
+  warehouse_id uuid
+  warehouse_snapshot jsonb
+  carrier_snapshot jsonb [not null]
+  allocations jsonb [not null]
+  shipping_minor bigint [not null]
+  currency "character(3)" [not null]
+  minimum_days integer
+  maximum_days integer
+  status text [not null, default: `'planned'::text`]
+  tracking_number text
+  version integer [not null, default: `1`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  tracking_url text
+
+  indexes {
+    (store_id, order_id, group_key) [unique]
+  }
+}
+
+Table order_status_access {
+  store_id uuid [not null]
+  order_id uuid [not null]
+  token_hash text [not null]
+  expires_at "timestamp with time zone" [not null]
+
+  indexes {
+    (store_id, order_id, token_hash) [pk]
+  }
+}
+
+Table orders {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  customer_id uuid
+  status text [not null]
+  currency "character(3)" [not null]
+  subtotal_minor bigint
+  shipping_minor bigint
+  total_minor bigint
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  order_reference text
+  guest_hash "character(64)"
+  market_country "character(2)"
+  contact_snapshot jsonb
+  address_snapshot jsonb
+  quotation_snapshot jsonb
+  quote_id uuid
+  quote_version integer
+  quote_expires_at "timestamp with time zone"
+  tax_minor bigint
+  amount_paid_minor bigint
+  mode text [not null, default: `'live'::text`]
+  return_policy_version text
+  checkout_cart_snapshot jsonb [not null, default: `'[]'::jsonb`]
+  cart_settled_at "timestamp with time zone"
+  legal_snapshot jsonb
+  customer_committed_at "timestamp with time zone"
+  document_hold_until "timestamp with time zone"
+  document_hold_reason text
+}
+
+Table payment_attempts {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  order_id uuid [not null]
+  provider text [not null]
+  external_reference text
+  idempotency_key text [not null]
+  status text [not null]
+  amount_minor bigint [not null]
+  currency "character(3)" [not null]
+  redirect_url text
+  mode text [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  method_choice jsonb
+  provider_order_id uuid
+  session_lease_until "timestamp with time zone"
+  reconciled_at "timestamp with time zone"
+  legal_snapshot jsonb
+
+  indexes {
+    (store_id, id) [unique]
+    (store_id, order_id, idempotency_key) [unique]
+  }
+}
+
+Table payment_events {
+  id bigint [pk, not null]
+  store_id uuid [not null]
+  attempt_id uuid [not null]
+  provider text [not null]
+  provider_event_id text [not null]
+  event_type text [not null]
+  event_hash "character(64)" [not null]
+  processing_result text [not null]
+  amount_minor bigint [not null]
+  currency "character(3)" [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, provider, provider_event_id) [unique]
+  }
+}
+
+Table pricing_profiles {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  name text [not null]
+  markup_bps integer [not null]
+  fixed_fee_minor bigint [not null, default: `0`]
+  min_margin_minor bigint [not null, default: `0`]
+  market_discount_bps integer
+  highlight boolean [not null, default: `false`]
+  enabled boolean [not null, default: `true`]
+  management_version integer [not null, default: `1`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, id) [unique]
+    (store_id, name) [unique]
+  }
+}
+
+Table pricing_rules {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  scope_type text [not null]
+  scope_id uuid
+  markup_bps integer [not null, default: `0`]
+  fixed_fee_minor bigint [not null, default: `0`]
+  min_margin_minor bigint [not null, default: `0`]
+  priority integer [not null, default: `100`]
+  enabled boolean [not null, default: `true`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  management_version integer [not null, default: `1`]
+  profile_id uuid
+}
+
+Table product_content {
+  content_key text [not null]
+  locale text [not null]
+  name text
+  description text
+  brand text
+  attributes jsonb [not null, default: `'{}'::jsonb`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (content_key, locale) [pk]
+  }
+}
+
+Table product_market_prices {
+  store_id uuid [not null]
+  product_id uuid [not null]
+  country text [not null]
+  amount_minor bigint [not null]
+  currency "character(3)" [not null]
+  sources jsonb [not null, default: `'[]'::jsonb`]
+  observed_at "timestamp with time zone" [not null]
+  run_id uuid
+
+  indexes {
+    (store_id, product_id, country) [pk]
+  }
+}
+
+Table product_matching_backfill {
+  entity text [pk, not null]
+  cursor uuid
+  complete boolean [not null, default: `false`]
+}
+
+Table product_media {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  product_id uuid [not null]
+  variant_id uuid
+  source_url text [not null]
+  cached_url text
+  alt_text text
+  sort_order integer [not null, default: `0`]
+  source_supplier_id uuid
+  created_at "timestamp with time zone" [not null, default: `now()`]
+}
+
+Table product_price_periods {
+  store_id uuid [not null]
+  country text [not null]
+  product_id uuid [not null]
+  started_at "timestamp with time zone" [not null]
+  ended_at "timestamp with time zone"
+  amount numeric [not null]
+
+  indexes {
+    (store_id, country, product_id, started_at) [pk]
+  }
+}
+
+Table product_search_documents {
+  product_id uuid [not null]
+  locale text [not null]
+  normalized_name text [not null]
+  normalized_brand text [not null]
+  document tsvector
+
+  indexes {
+    (product_id, locale) [pk]
+  }
+}
+
+Table product_translations {
+  product_id uuid [not null]
+  locale text [not null]
+  name text
+  description text
+  seo_title text
+  seo_description text
+  translation_status text [not null, default: `'draft'::text`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (product_id, locale) [pk]
+  }
+}
+
+Table product_variant_translations {
+  variant_id uuid [not null]
+  locale text [not null]
+  attributes jsonb [not null, default: `'{}'::jsonb`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (variant_id, locale) [pk]
+  }
+}
+
+Table product_variants {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  product_id uuid [not null]
+  sku text
+  ean text
+  title text
+  attributes jsonb [not null, default: `'{}'::jsonb`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  gtin_normalized text
+
+  indexes {
+    (product_id, id) [unique]
+  }
+}
+
+Table products {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  category_id uuid
+  slug text [not null, unique]
+  name text [not null]
+  brand text
+  description text
+  status text [not null, default: `'active'::text`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  content_locale text
+  seo_status text [not null, default: `'draft'::text`]
+  audience text
+  has_image boolean [not null, default: `false`]
+}
+
+Table public_catalog_cache_buckets {
+  bucket smallint [pk, not null]
+  revision bigint [not null, default: `0`]
+  changed_in xid8
+}
+
+Table public_catalog_cache_epoch {
+  singleton boolean [pk, not null, default: `true`]
+  epoch uuid [not null, default: `gen_random_uuid()`]
+  revision bigint [not null, default: `0`]
+  changed_in xid8
+}
+
+Table return_case_events {
+  id bigint [pk, not null]
+  case_id uuid [not null]
+  actor_id uuid
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  status text [not null]
+  note text [not null]
+  internal boolean [not null, default: `false`]
+  operation_id uuid [not null]
+
+  indexes {
+    (case_id, operation_id) [unique]
+  }
+}
+
+Table return_case_photos {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  case_id uuid [not null]
+  content_type text [not null]
+  bytes bytea [not null]
+  width integer [not null]
+  height integer [not null]
+  sha256 text [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (case_id, sha256) [unique]
+  }
+}
+
+Table return_cases {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  reference text [not null, unique]
+  store_id uuid [not null]
+  order_id uuid [not null]
+  user_id uuid
+  kind text [not null]
+  status text [not null, default: `'received'::text`]
+  submitted_at "timestamp with time zone" [not null, default: `now()`]
+  response_due_at "timestamp with time zone" [not null]
+  policy_version text
+  policy_state text [not null]
+  declaration jsonb [not null]
+  description text [not null, default: `''::text`]
+  items jsonb [not null]
+  operation_id uuid [not null]
+  digest "character(64)" [not null]
+  version integer [not null, default: `1`]
+  instructions text [not null, default: `''::text`]
+  outcome text
+  goods_received_at "timestamp with time zone"
+  acknowledgement text [not null]
+  reason_code text
+  legal_assessment jsonb
+
+  indexes {
+    (store_id, order_id, digest) [unique]
+    (store_id, order_id, id) [unique]
+    (store_id, order_id, operation_id) [unique]
+  }
+}
+
+Table return_operations {
+  store_id uuid [not null]
+  order_id uuid [not null]
+  operation_id uuid [not null]
+  case_id uuid [not null]
+
+  indexes {
+    (store_id, order_id, operation_id) [pk]
+  }
+}
+
+Table return_policies {
+  store_id uuid [not null]
+  version text [not null]
+  state text [not null]
+  profile text [not null]
+  return_shipping text [not null, default: `'not_disclosed'::text`]
+  contact_email text
+  instructions text [not null, default: `''::text`]
+  legal_approved boolean [not null, default: `false`]
+  operations_approved boolean [not null, default: `false`]
+  created_by uuid
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  jurisdiction "character varying(2)"
+  rule_version text
+  terms_version text
+  effective_from "timestamp with time zone"
+  effective_until "timestamp with time zone"
+  documents jsonb
+  seller_snapshot jsonb
+  approval_evidence text [not null, default: `''::text`]
+  workflow_revision integer [not null, default: `1`]
+  preview_only boolean [not null, default: `false`]
+  published_at "timestamp with time zone"
+  public_change_summary jsonb
+  document_retired_at "timestamp with time zone"
+  documents_erased_at "timestamp with time zone"
+
+  indexes {
+    (store_id, version) [pk]
+  }
+}
+
+Table return_policy_events {
+  id bigint [pk, not null]
+  store_id uuid [not null]
+  policy_version text [not null]
+  state text [not null]
+  actor_id uuid
+  evidence text [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  operation_id uuid [not null]
+
+  indexes {
+    (store_id, operation_id) [unique]
+  }
+}
+
+Table return_product_facts {
+  store_id uuid [not null]
+  product_id uuid [not null]
+  seal_present boolean [not null]
+  unsuitable_for_hygiene boolean [not null]
+  provenance text [not null]
+  reviewed_by uuid
+  reviewed_at "timestamp with time zone" [not null, default: `now()`]
+  variant_id uuid
+  variant_key text [not null]
+  exception_category text [not null, default: `'hygiene'::text`]
+  seal_type text
+  source_recorded_at "timestamp with time zone"
+  individual_specification boolean [not null, default: `false`]
+  disclosures jsonb
+
+  indexes {
+    (store_id, product_id, variant_key) [pk]
+  }
+}
+
+Table return_public_declarations {
+  id uuid [pk, not null]
+  reference text [not null, unique]
+  store_id uuid [not null]
+  matched_order_id uuid
+  operation_id uuid [not null]
+  digest "character(64)" [not null]
+  name text [not null]
+  email text [not null]
+  order_reference text [not null]
+  goods text [not null]
+  declaration text [not null]
+  locale text [not null]
+  submitted_at "timestamp with time zone" [not null, default: `now()`]
+  acknowledgement text [not null]
+
+  indexes {
+    (store_id, operation_id) [unique]
+  }
+}
+
+Table store_categories {
+  store_id uuid [not null]
+  category_id uuid [not null]
+  enabled boolean [not null, default: `true`]
+  display_name text
+  sort_order integer [not null, default: `0`]
+  management_version integer [not null, default: `1`]
+  audiences text[] [not null, default: `'{}'::text[]`]
+
+  indexes {
+    (store_id, category_id) [pk]
+  }
+}
+
+Table store_category_rules {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  category_id uuid [not null]
+  within_category_id uuid
+  priority integer [not null]
+  tester boolean
+  gift_set boolean
+  type_terms text[] [not null, default: `'{}'::text[]`]
+  enabled boolean [not null, default: `true`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, priority) [unique]
+  }
+}
+
+Table store_delivery_markets {
+  store_id uuid [not null]
+  country "character(2)" [not null]
+  enabled boolean [not null, default: `false`]
+
+  indexes {
+    (store_id, country) [pk]
+  }
+}
+
+Table store_domains {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  hostname text [not null, unique]
+  is_primary boolean [not null, default: `false`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+}
+
+Table store_legal_market_readiness {
+  store_id uuid [not null]
+  country "character varying(2)" [not null]
+  policy_version text [not null]
+  enabled boolean [not null, default: `false`]
+  directs_activity boolean [not null, default: `false`]
+  legal_ready boolean [not null, default: `false`]
+  translations_ready boolean [not null, default: `false`]
+  seller_ready boolean [not null, default: `false`]
+  returns_ready boolean [not null, default: `false`]
+  delivery_ready boolean [not null, default: `false`]
+  payments_ready boolean [not null, default: `false`]
+  tax_ready boolean [not null, default: `false`]
+  products_ready boolean [not null, default: `false`]
+  support_ready boolean [not null, default: `false`]
+  evidence text [not null]
+  reviewed_by uuid
+  reviewed_at "timestamp with time zone" [not null, default: `now()`]
+  revision integer [not null, default: `1`]
+
+  indexes {
+    (store_id, country) [pk]
+  }
+}
+
+Table store_markets {
+  store_id uuid [not null]
+  country_code text [not null]
+  currency_code text [not null]
+  enabled boolean [not null, default: `true`]
+  is_default boolean [not null, default: `false`]
+
+  indexes {
+    (store_id, country_code) [pk]
+  }
+}
+
+Table store_media {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  purpose text [not null]
+  content_type text [not null]
+  bytes bytea [not null]
+  width integer [not null]
+  height integer [not null]
+  sha256 text [not null]
+  created_by uuid
+  created_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, sha256) [unique]
+  }
+}
+
+Table store_products {
+  store_id uuid [not null]
+  product_id uuid [not null]
+  enabled boolean [not null, default: `true`]
+  slug_override text
+  price_override_minor bigint
+  featured boolean [not null, default: `false`]
+  metadata jsonb [not null, default: `'{}'::jsonb`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  management_version integer [not null, default: `1`]
+  has_image boolean [not null, default: `false`]
+
+  indexes {
+    (store_id, product_id) [pk]
+  }
+}
+
+Table store_promotions {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  name text [not null]
+  scope text [not null]
+  category_id uuid
+  brand text
+  product_id uuid
+  discount_bps integer [not null]
+  starts_at "timestamp with time zone" [not null]
+  ends_at "timestamp with time zone" [not null]
+  enabled boolean [not null, default: `true`]
+  management_version integer [not null, default: `1`]
+  created_by uuid
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+}
+
+Table store_suppliers {
+  store_id uuid [not null]
+  supplier_id uuid [not null]
+  enabled boolean [not null, default: `true`]
+  priority integer [not null, default: `100`]
+  config jsonb [not null, default: `'{}'::jsonb`]
+  management_version integer [not null, default: `1`]
+  warehouse_routing_enabled boolean [not null, default: `false`]
+
+  indexes {
+    (store_id, supplier_id) [pk]
+  }
+}
+
+Table stores {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  key text [not null, unique]
+  name text [not null]
+  status text [not null, default: `'active'::text`]
+  default_currency "character(3)" [not null, default: `'EUR'::bpchar`]
+  default_locale text [not null, default: `'en'::text`]
+  theme jsonb [not null, default: `'{}'::jsonb`]
+  config jsonb [not null, default: `'{}'::jsonb`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  supported_locales text[] [not null, default: `ARRAY['en'::text, 'et'::text, 'ru'::text]`]
+  management_version integer [not null, default: `1`]
+}
+
+Table supplier_cart_validations {
+  store_id uuid [not null]
+  owner_hash text [not null]
+  fingerprint text [not null]
+  status text [not null, default: `'pending'::text`]
+  result jsonb
+  acknowledged boolean [not null, default: `false`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, owner_hash, fingerprint) [pk]
+  }
+}
+
+Table supplier_catalog_checkpoints {
+  supplier_id uuid [not null]
+  source_key text [not null]
+  watermark text [not null]
+  completed_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (supplier_id, source_key) [pk]
+  }
+}
+
+Table supplier_country_coverage {
+  store_id uuid [not null]
+  supplier_id uuid [not null]
+  id uuid [not null]
+  country "character(2)" [not null]
+  support text [not null]
+  enabled boolean [not null, default: `false`]
+  location_id uuid
+  service text [not null]
+  policy_reference text [not null]
+  evidence jsonb [not null]
+  postal_prefixes text[] [not null, default: `'{}'::text[]`]
+  excluded_postal_prefixes text[] [not null, default: `'{}'::text[]`]
+
+  indexes {
+    (store_id, supplier_id, id) [pk]
+  }
+}
+
+Table supplier_coverage_exceptions {
+  store_id uuid [not null]
+  supplier_id uuid [not null]
+  coverage_id uuid [not null]
+  kind text [not null]
+  resource_id uuid [not null]
+  effect text [not null]
+
+  indexes {
+    (store_id, supplier_id, coverage_id, kind, resource_id) [pk]
+  }
+}
+
+Table supplier_data_health {
+  supplier_id uuid [pk, not null]
+  last_attempt "timestamp with time zone"
+  last_success "timestamp with time zone"
+  last_failure "timestamp with time zone"
+  outcome text
+}
+
+Table supplier_delivery_policies {
+  store_id uuid [not null]
+  supplier_id uuid [not null]
+  country text [not null]
+  currency text [not null]
+  method text [not null]
+  labels jsonb [not null]
+  shipping_minor bigint [not null]
+  tax_basis_points integer [not null]
+  tax_semantics text [not null]
+  reference text [not null]
+  fulfillment text [not null]
+  enabled boolean [not null, default: `false`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  test_only boolean [not null, default: `false`]
+  units_per_parcel integer
+  minimum_days integer
+  maximum_days integer
+
+  indexes {
+    (store_id, supplier_id, country) [pk]
+  }
+}
+
+Table supplier_dispatch_locations {
+  store_id uuid [not null]
+  supplier_id uuid [not null]
+  id uuid [not null]
+  name text [not null]
+  country "character(2)"
+  warehouse jsonb
+
+  indexes {
+    (store_id, supplier_id, id) [pk]
+  }
+}
+
+Table supplier_import_errors {
+  job_id uuid [not null]
+  record_index integer [not null]
+  external_id text
+  code text [not null]
+
+  indexes {
+    (job_id, record_index) [pk]
+  }
+}
+
+Table supplier_import_jobs {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  supplier_id uuid [not null]
+  operation_id uuid [not null]
+  source text [not null]
+  upload_id uuid
+  preview boolean [not null]
+  configuration jsonb [not null]
+  config_version integer [not null]
+  status text [not null, default: `'queued'::text`]
+  provider_run_id uuid
+  statistics jsonb [not null, default: `'{}'::jsonb`]
+  error_code text
+  started_at "timestamp with time zone"
+  finished_at "timestamp with time zone"
+  heartbeat_at "timestamp with time zone"
+  created_by uuid
+  created_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, operation_id) [unique]
+  }
+}
+
+Table supplier_import_uploads {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  store_id uuid [not null]
+  supplier_id uuid [not null]
+  name text [not null]
+  digest text [not null]
+  content bytea [not null]
+  created_by uuid
+  created_at "timestamp with time zone" [not null, default: `now()`]
+}
+
+Table supplier_integration_history {
+  store_id uuid [not null]
+  supplier_id uuid [not null]
+  version integer [not null]
+  actor_id uuid
+  configuration jsonb [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, supplier_id, version) [pk]
+  }
+}
+
+Table supplier_integration_settings {
+  store_id uuid [not null]
+  supplier_id uuid [not null]
+  version integer [not null, default: `1`]
+  configuration jsonb [not null]
+  next_sync_at "timestamp with time zone"
+  updated_by uuid
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  last_scheduled_at "timestamp with time zone"
+
+  indexes {
+    (store_id, supplier_id) [pk]
+  }
+}
+
+Table supplier_management_profiles {
+  store_id uuid [not null]
+  supplier_id uuid [not null]
+  version integer [not null, default: `1`]
+  document jsonb [not null]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (store_id, supplier_id) [pk]
+  }
+}
+
+Table supplier_offer_observations {
+  offer_id uuid [not null]
+  kind text [not null]
+  observed_at "timestamp with time zone"
+  value_changed_at "timestamp with time zone"
+  supplier_timestamp "timestamp with time zone"
+  last_attempt_at "timestamp with time zone" [not null]
+  last_failed_at "timestamp with time zone"
+  source text [not null]
+  verification text [not null]
+
+  indexes {
+    (offer_id, kind) [pk]
+  }
+}
+
+Table supplier_offers {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  supplier_product_id uuid [not null, unique]
+  cost_minor bigint [not null]
+  currency "character(3)" [not null]
+  stock_quantity integer
+  available boolean [not null, default: `true`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+}
+
+Table supplier_orders {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  order_id uuid [not null]
+  supplier_id uuid [not null]
+  external_order_id text
+  status text [not null, default: `'pending'::text`]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  shipment_id uuid
+}
+
+Table supplier_products {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  supplier_id uuid [not null]
+  variant_id uuid
+  external_id text [not null]
+  external_sku text
+  raw_metadata jsonb [not null, default: `'{}'::jsonb`]
+  last_seen_at "timestamp with time zone" [not null, default: `now()`]
+  ean text
+  gtin_normalized text
+  name text
+  description text
+  brand text
+  category_code text
+  image_url text
+  supplier_updated_at "timestamp with time zone"
+  identifier_issue text
+  matching_status text [not null, default: `'pending'::text`]
+  matching_provenance text [not null, default: `'legacy'::text`]
+  matching_reason text
+  warehouse_stock_known boolean [not null, default: `false`]
+
+  indexes {
+    (supplier_id, external_id) [unique]
+  }
+}
+
+Table supplier_profile_history {
+  store_id uuid [not null]
+  supplier_id uuid [not null]
+  version integer [not null]
+  actor_id uuid [not null]
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  changed_fields text[] [not null]
+  snapshot jsonb [not null]
+
+  indexes {
+    (store_id, supplier_id, version) [pk]
+  }
+}
+
+Table supplier_sync_runs {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  supplier_id uuid [not null]
+  sync_type text [not null]
+  status text [not null]
+  cursor text
+  items_seen integer [not null, default: `0`]
+  items_changed integer [not null, default: `0`]
+  error_code text
+  error_message text
+  started_at "timestamp with time zone"
+  finished_at "timestamp with time zone"
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  catalog_mode text [not null, default: `'full'::text`]
+  updated_since "timestamp with time zone"
+  invalid_items integer [not null, default: `0`]
+  heartbeat_at "timestamp with time zone"
+  lease_token uuid
+  lease_expires_at "timestamp with time zone"
+  catalog_phase text [not null, default: `'ingesting'::text`]
+  checkpoint_version integer [not null, default: `0`]
+  page_size integer [not null, default: `250`]
+  resume_key text
+  resume_expires_at "timestamp with time zone"
+  reconciliation_cursor uuid
+  reconciled_offers integer [not null, default: `0`]
+}
+
+Table supplier_warehouse_stock {
+  supplier_product_id uuid [not null]
+  warehouse_code text [not null]
+  quantity integer [not null]
+  observed_at "timestamp with time zone" [not null, default: `now()`]
+
+  indexes {
+    (supplier_product_id, warehouse_code) [pk]
+  }
+}
+
+Table suppliers {
+  id uuid [pk, not null, default: `gen_random_uuid()`]
+  key text [not null, unique]
+  name text [not null]
+  enabled boolean [not null, default: `true`]
+  integration_kind text [not null, default: `'rest'::text`]
+  capabilities jsonb [not null, default: `'{}'::jsonb`]
+  config jsonb [not null, default: `'{}'::jsonb`]
+  secret_ref text
+  created_at "timestamp with time zone" [not null, default: `now()`]
+  updated_at "timestamp with time zone" [not null, default: `now()`]
+  refresh_enabled boolean [not null, default: `false`]
+}
+
+Ref auth_account_consents_accepted_store_id_fkey: auth_account_consents.accepted_store_id > stores.id
+Ref auth_account_consents_user_id_fkey: auth_account_consents.user_id > auth_users.id [delete: cascade]
+Ref auth_account_deletion_intents_store_id_fkey: auth_account_deletion_intents.store_id > stores.id
+Ref auth_account_deletion_intents_user_id_fkey: auth_account_deletion_intents.user_id > auth_users.id [delete: cascade]
+Ref auth_account_deletion_receipts_store_id_fkey: auth_account_deletion_receipts.store_id > stores.id
+Ref auth_accounts_user_id_fkey: auth_accounts.user_id > auth_users.id [delete: cascade]
+Ref auth_email_codes_store_id_fkey: auth_email_codes.store_id > stores.id [delete: cascade]
+Ref auth_mail_outbox_store_id_fkey: auth_mail_outbox.store_id > stores.id
+Ref auth_marketing_preferences_updated_store_id_fkey: auth_marketing_preferences.updated_store_id > stores.id
+Ref auth_marketing_preferences_user_id_fkey: auth_marketing_preferences.user_id > auth_users.id [delete: cascade]
+Ref auth_rate_limits_store_id_fkey: auth_rate_limits.store_id > stores.id [delete: cascade]
+Ref auth_sessions_store_id_fkey: auth_sessions.store_id > stores.id [delete: cascade]
+Ref auth_sessions_user_id_fkey: auth_sessions.user_id > auth_users.id [delete: cascade]
+Ref catalog_content_import_jobs_actor_id_fkey: catalog_content_import_jobs.actor_id > auth_users.id
+Ref catalog_content_import_jobs_store_id_fkey: catalog_content_import_jobs.store_id > stores.id
+Ref catalog_content_import_seen_job_id_fkey: catalog_content_import_seen.job_id > catalog_content_import_jobs.id [delete: cascade]
+Ref catalog_price_sort_keys_product_id_fkey: catalog_price_sort_keys.product_id > products.id [delete: cascade]
+Ref catalog_price_sort_keys_store_id_fkey: catalog_price_sort_keys.store_id > stores.id [delete: cascade]
+Ref catalog_price_sort_refreshes_store_id_fkey: catalog_price_sort_refreshes.store_id > stores.id [delete: cascade]
+Ref categories_parent_id_fkey: categories.parent_id > categories.id
+Ref category_translations_category_id_fkey: category_translations.category_id > categories.id [delete: cascade]
+Ref checkout_quotes_store_id_fkey: checkout_quotes.store_id > stores.id
+Ref checkout_rate_limits_store_id_fkey: checkout_rate_limits.store_id > stores.id [delete: cascade]
+Ref customer_addresses_customer_id_fkey: customer_addresses.customer_id > customers.id [delete: cascade]
+Ref customer_addresses_store_id_fkey: customer_addresses.store_id > stores.id [delete: cascade]
+Ref customer_cart_items_product_id_fkey: customer_cart_items.product_id > products.id
+Ref customer_cart_items_product_id_variant_id_fkey: customer_cart_items.(product_id, variant_id) > product_variants.(product_id, id)
+Ref customer_cart_items_store_id_customer_id_fkey: customer_cart_items.(store_id, customer_id) > customer_shopping.(store_id, customer_id) [delete: cascade]
+Ref customer_shopping_customer_id_fkey: customer_shopping.customer_id > customers.id [delete: cascade]
+Ref customer_shopping_store_id_fkey: customer_shopping.store_id > stores.id [delete: cascade]
+Ref customer_shopping_receipts_store_id_customer_id_fkey: customer_shopping_receipts.(store_id, customer_id) > customer_shopping.(store_id, customer_id) [delete: cascade]
+Ref customer_wishlist_items_product_id_fkey: customer_wishlist_items.product_id > products.id
+Ref customer_wishlist_items_store_id_customer_id_fkey: customer_wishlist_items.(store_id, customer_id) > customer_shopping.(store_id, customer_id) [delete: cascade]
+Ref customers_auth_user_id_fkey: customers.auth_user_id > auth_users.id [delete: set null]
+Ref development_supplier_import_runs_category_id_fkey: development_supplier_import_runs.category_id > categories.id
+Ref development_supplier_import_runs_source_run_id_fkey: development_supplier_import_runs.source_run_id > supplier_sync_runs.id [delete: cascade]
+Ref development_supplier_import_runs_store_id_fkey: development_supplier_import_runs.store_id > stores.id [delete: cascade]
+Ref development_supplier_import_runs_supplier_id_fkey: development_supplier_import_runs.supplier_id > suppliers.id [delete: cascade]
+Ref discovery_applied_generation_id_fkey: discovery_applied.generation_id > discovery_generations.id
+Ref discovery_generations_previous_generation_fkey: discovery_generations.previous_generation > discovery_generations.id
+Ref discovery_index_failures_generation_id_fkey: discovery_index_failures.generation_id > discovery_generations.id
+Ref discovery_outbox_product_id_fkey: discovery_outbox.product_id > discovery_sources.product_id
+Ref discovery_repair_requests_generation_id_fkey: discovery_repair_requests.generation_id > discovery_generations.id
+Ref discovery_sessions_generation_id_fkey: discovery_sessions.generation_id > discovery_generations.id
+Ref idempotency_keys_store_id_fkey: idempotency_keys.store_id > stores.id [delete: cascade]
+Ref merchandising_ai_runs_actor_id_fkey: merchandising_ai_runs.actor_id > auth_users.id
+Ref merchandising_ai_runs_store_id_fkey: merchandising_ai_runs.store_id > stores.id [delete: cascade]
+Ref order_cancellation_requests_store_id_fkey: order_cancellation_requests.store_id > stores.id
+Ref order_cancellation_requests_store_id_order_id_fkey: order_cancellation_requests.(store_id, order_id) > orders.(store_id, id) [delete: cascade]
+Ref order_credit_notes_invoice_id_fkey: order_credit_notes.invoice_id > order_invoices.id
+Ref order_credit_notes_issued_by_fkey: order_credit_notes.issued_by > auth_users.id [delete: set null]
+Ref order_credit_notes_store_id_order_id_fkey: order_credit_notes.(store_id, order_id) > orders.(store_id, id)
+Ref order_events_store_id_order_id_fkey: order_events.(store_id, order_id) > orders.(store_id, id)
+Ref order_fulfillment_drafts_confirmed_by_fkey: order_fulfillment_drafts.confirmed_by > auth_users.id
+Ref order_fulfillment_drafts_store_id_order_id_fkey: order_fulfillment_drafts.(store_id, order_id) > orders.(store_id, id)
+Ref order_fulfillment_provider_log_actor_id_fkey: order_fulfillment_provider_log.actor_id > auth_users.id [delete: set null]
+Ref order_fulfillment_provider_log_draft_id_fkey: order_fulfillment_provider_log.draft_id > order_fulfillment_drafts.id [delete: cascade]
+Ref order_fulfillment_provider_log_store_id_order_id_fkey: order_fulfillment_provider_log.(store_id, order_id) > orders.(store_id, id) [delete: cascade]
+Ref order_invoices_issued_by_fkey: order_invoices.issued_by > auth_users.id [delete: set null]
+Ref order_invoices_store_id_order_id_fkey: order_invoices.(store_id, order_id) > orders.(store_id, id)
+Ref order_items_order_id_fkey: order_items.order_id > orders.id [delete: cascade]
+Ref order_items_product_id_fkey: order_items.product_id > products.id
+Ref order_items_supplier_offer_id_fkey: order_items.supplier_offer_id > supplier_offers.id
+Ref order_items_variant_id_fkey: order_items.variant_id > product_variants.id
+Ref order_notifications_order_id_fkey: order_notifications.order_id > orders.id [delete: cascade]
+Ref order_notifications_store_id_fkey: order_notifications.store_id > stores.id
+Ref order_notifications_store_id_order_id_fkey: order_notifications.(store_id, order_id) > orders.(store_id, id) [delete: cascade]
+Ref order_payment_work_order_id_fkey: order_payment_work.order_id > orders.id
+Ref order_payment_work_store_id_fkey: order_payment_work.store_id > stores.id
+Ref order_shipments_store_id_order_id_fkey: order_shipments.(store_id, order_id) > orders.(store_id, id)
+Ref order_shipments_store_id_supplier_id_fkey: order_shipments.(store_id, supplier_id) > store_suppliers.(store_id, supplier_id)
+Ref order_status_access_order_id_fkey: order_status_access.order_id > orders.id
+Ref order_status_access_store_id_fkey: order_status_access.store_id > stores.id
+Ref order_return_policy_fk: orders.(store_id, return_policy_version) > return_policies.(store_id, version)
+Ref orders_customer_id_fkey: orders.customer_id > customers.id
+Ref orders_store_id_fkey: orders.store_id > stores.id
+Ref orders_store_quote_fk: orders.(store_id, quote_id) > checkout_quotes.(store_id, id)
+Ref payment_attempts_store_id_order_id_fkey: payment_attempts.(store_id, order_id) > orders.(store_id, id)
+Ref payment_events_store_id_attempt_id_fkey: payment_events.(store_id, attempt_id) > payment_attempts.(store_id, id)
+Ref pricing_profiles_store_id_fkey: pricing_profiles.store_id > stores.id [delete: cascade]
+Ref pricing_rules_profile_fk: pricing_rules.(store_id, profile_id) > pricing_profiles.(store_id, id) [delete: cascade]
+Ref pricing_rules_store_id_fkey: pricing_rules.store_id > stores.id [delete: cascade]
+Ref product_market_prices_product_id_fkey: product_market_prices.product_id > products.id [delete: cascade]
+Ref product_market_prices_store_id_fkey: product_market_prices.store_id > stores.id [delete: cascade]
+Ref product_media_product_id_fkey: product_media.product_id > products.id [delete: cascade]
+Ref product_media_source_supplier_fk: product_media.source_supplier_id > suppliers.id [delete: set null]
+Ref product_media_variant_id_fkey: product_media.variant_id > product_variants.id [delete: cascade]
+Ref product_price_periods_product_id_fkey: product_price_periods.product_id > products.id [delete: cascade]
+Ref product_price_periods_store_id_fkey: product_price_periods.store_id > stores.id [delete: cascade]
+Ref product_search_documents_product_id_fkey: product_search_documents.product_id > products.id [delete: cascade]
+Ref product_translations_product_id_fkey: product_translations.product_id > products.id [delete: cascade]
+Ref product_variant_translations_variant_id_fkey: product_variant_translations.variant_id > product_variants.id [delete: cascade]
+Ref product_variants_product_id_fkey: product_variants.product_id > products.id [delete: cascade]
+Ref products_category_id_fkey: products.category_id > categories.id
+Ref return_case_events_actor_id_fkey: return_case_events.actor_id > auth_users.id [delete: set null]
+Ref return_case_events_case_id_fkey: return_case_events.case_id > return_cases.id
+Ref return_case_photos_case_id_fkey: return_case_photos.case_id > return_cases.id [delete: cascade]
+Ref return_case_photos_store_id_fkey: return_case_photos.store_id > stores.id
+Ref return_cases_order_id_fkey: return_cases.order_id > orders.id
+Ref return_cases_store_id_fkey: return_cases.store_id > stores.id
+Ref return_cases_store_id_order_id_fkey: return_cases.(store_id, order_id) > orders.(store_id, id)
+Ref return_cases_store_id_policy_version_fkey: return_cases.(store_id, policy_version) > return_policies.(store_id, version)
+Ref return_cases_user_id_fkey: return_cases.user_id > auth_users.id [delete: set null]
+Ref return_operations_store_id_order_id_case_id_fkey: return_operations.(store_id, order_id, case_id) > return_cases.(store_id, order_id, id)
+Ref return_policies_created_by_fkey: return_policies.created_by > auth_users.id [delete: set null]
+Ref return_policies_store_id_fkey: return_policies.store_id > stores.id
+Ref return_policy_events_actor_id_fkey: return_policy_events.actor_id > auth_users.id [delete: set null]
+Ref return_policy_events_store_id_policy_version_fkey: return_policy_events.(store_id, policy_version) > return_policies.(store_id, version) [delete: cascade]
+Ref return_product_facts_product_id_fkey: return_product_facts.product_id > products.id
+Ref return_product_facts_reviewed_by_fkey: return_product_facts.reviewed_by > auth_users.id [delete: set null]
+Ref return_product_facts_store_id_fkey: return_product_facts.store_id > stores.id
+Ref return_product_facts_store_id_product_id_fkey: return_product_facts.(store_id, product_id) > store_products.(store_id, product_id)
+Ref return_product_facts_variant_id_fkey: return_product_facts.variant_id > product_variants.id
+Ref return_public_declarations_store_id_fkey: return_public_declarations.store_id > stores.id
+Ref return_public_declarations_store_id_matched_order_id_fkey: return_public_declarations.(store_id, matched_order_id) > orders.(store_id, id) [delete: set null]
+Ref store_categories_category_id_fkey: store_categories.category_id > categories.id [delete: cascade]
+Ref store_categories_store_id_fkey: store_categories.store_id > stores.id [delete: cascade]
+Ref store_category_rules_store_id_category_id_fkey: store_category_rules.(store_id, category_id) > store_categories.(store_id, category_id) [delete: cascade]
+Ref store_category_rules_store_id_within_category_id_fkey: store_category_rules.(store_id, within_category_id) > store_categories.(store_id, category_id) [delete: cascade]
+Ref store_delivery_markets_store_id_fkey: store_delivery_markets.store_id > stores.id [delete: cascade]
+Ref store_domains_store_id_fkey: store_domains.store_id > stores.id [delete: cascade]
+Ref store_legal_market_readiness_reviewed_by_fkey: store_legal_market_readiness.reviewed_by > auth_users.id [delete: set null]
+Ref store_legal_market_readiness_store_id_country_fkey: store_legal_market_readiness.(store_id, country) > store_markets.(store_id, country_code)
+Ref store_legal_market_readiness_store_id_policy_version_fkey: store_legal_market_readiness.(store_id, policy_version) > return_policies.(store_id, version)
+Ref store_markets_store_id_fkey: store_markets.store_id > stores.id [delete: cascade]
+Ref store_media_store_id_fkey: store_media.store_id > stores.id [delete: cascade]
+Ref store_products_product_id_fkey: store_products.product_id > products.id [delete: cascade]
+Ref store_products_store_id_fkey: store_products.store_id > stores.id [delete: cascade]
+Ref store_promotions_category_id_fkey: store_promotions.category_id > categories.id [delete: cascade]
+Ref store_promotions_product_id_fkey: store_promotions.product_id > products.id [delete: cascade]
+Ref store_promotions_store_id_fkey: store_promotions.store_id > stores.id [delete: cascade]
+Ref store_suppliers_store_id_fkey: store_suppliers.store_id > stores.id [delete: cascade]
+Ref store_suppliers_supplier_id_fkey: store_suppliers.supplier_id > suppliers.id [delete: cascade]
+Ref supplier_cart_validations_store_id_fkey: supplier_cart_validations.store_id > stores.id
+Ref supplier_catalog_checkpoints_supplier_id_fkey: supplier_catalog_checkpoints.supplier_id > suppliers.id [delete: cascade]
+Ref supplier_country_coverage_store_id_supplier_id_fkey: supplier_country_coverage.(store_id, supplier_id) > supplier_management_profiles.(store_id, supplier_id)
+Ref supplier_country_coverage_store_id_supplier_id_location_id_fkey: supplier_country_coverage.(store_id, supplier_id, location_id) > supplier_dispatch_locations.(store_id, supplier_id, id)
+Ref supplier_coverage_exceptions_store_id_supplier_id_coverage_fkey: supplier_coverage_exceptions.(store_id, supplier_id, coverage_id) > supplier_country_coverage.(store_id, supplier_id, id)
+Ref supplier_data_health_supplier_id_fkey: supplier_data_health.supplier_id > suppliers.id [delete: cascade]
+Ref supplier_delivery_policies_store_id_supplier_id_fkey: supplier_delivery_policies.(store_id, supplier_id) > store_suppliers.(store_id, supplier_id)
+Ref supplier_dispatch_locations_store_id_supplier_id_fkey: supplier_dispatch_locations.(store_id, supplier_id) > supplier_management_profiles.(store_id, supplier_id)
+Ref supplier_import_errors_job_id_fkey: supplier_import_errors.job_id > supplier_import_jobs.id [delete: cascade]
+Ref supplier_import_jobs_created_by_fkey: supplier_import_jobs.created_by > auth_users.id
+Ref supplier_import_jobs_provider_run_id_fkey: supplier_import_jobs.provider_run_id > supplier_sync_runs.id [delete: set null]
+Ref supplier_import_jobs_store_id_supplier_id_fkey: supplier_import_jobs.(store_id, supplier_id) > store_suppliers.(store_id, supplier_id)
+Ref supplier_import_jobs_upload_id_fkey: supplier_import_jobs.upload_id > supplier_import_uploads.id
+Ref supplier_import_uploads_created_by_fkey: supplier_import_uploads.created_by > auth_users.id
+Ref supplier_import_uploads_store_id_supplier_id_fkey: supplier_import_uploads.(store_id, supplier_id) > store_suppliers.(store_id, supplier_id)
+Ref supplier_integration_history_actor_id_fkey: supplier_integration_history.actor_id > auth_users.id
+Ref supplier_integration_history_store_id_supplier_id_fkey: supplier_integration_history.(store_id, supplier_id) > supplier_integration_settings.(store_id, supplier_id)
+Ref supplier_integration_settings_store_id_supplier_id_fkey: supplier_integration_settings.(store_id, supplier_id) > store_suppliers.(store_id, supplier_id)
+Ref supplier_integration_settings_updated_by_fkey: supplier_integration_settings.updated_by > auth_users.id
+Ref supplier_management_profiles_store_id_supplier_id_fkey: supplier_management_profiles.(store_id, supplier_id) > store_suppliers.(store_id, supplier_id)
+Ref supplier_offer_observations_offer_id_fkey: supplier_offer_observations.offer_id > supplier_offers.id [delete: cascade]
+Ref supplier_offers_supplier_product_id_fkey: supplier_offers.supplier_product_id > supplier_products.id [delete: cascade]
+Ref supplier_orders_order_id_fkey: supplier_orders.order_id > orders.id
+Ref supplier_orders_shipment_id_fkey: supplier_orders.shipment_id > order_shipments.id
+Ref supplier_orders_supplier_id_fkey: supplier_orders.supplier_id > suppliers.id
+Ref supplier_products_supplier_id_fkey: supplier_products.supplier_id > suppliers.id
+Ref supplier_products_variant_id_fkey: supplier_products.variant_id > product_variants.id
+Ref supplier_profile_history_actor_id_fkey: supplier_profile_history.actor_id > auth_users.id
+Ref supplier_profile_history_store_id_supplier_id_fkey: supplier_profile_history.(store_id, supplier_id) > supplier_management_profiles.(store_id, supplier_id)
+Ref supplier_sync_runs_supplier_id_fkey: supplier_sync_runs.supplier_id > suppliers.id [delete: cascade]
+Ref supplier_warehouse_stock_supplier_product_id_fkey: supplier_warehouse_stock.supplier_product_id > supplier_products.id [delete: cascade]
+
+TableGroup stores [note: 'Stores and markets'] {
+  exchange_rates
+  store_categories
+  store_category_rules
+  store_delivery_markets
+  store_domains
+  store_legal_market_readiness
+  store_markets
+  store_media
+  store_products
+  store_promotions
+  store_suppliers
+  stores
+}
+
+TableGroup catalog [note: 'Catalog and pricing'] {
+  catalog_content_import_jobs
+  catalog_content_import_seen
+  catalog_price_sort_keys
+  catalog_price_sort_refreshes
+  categories
+  category_translations
+  merchandising_ai_runs
+  merchandising_ai_spend
+  pricing_profiles
+  pricing_rules
+  product_content
+  product_market_prices
+  product_matching_backfill
+  product_media
+  product_price_periods
+  product_search_documents
+  product_translations
+  product_variant_translations
+  product_variants
+  products
+  public_catalog_cache_buckets
+  public_catalog_cache_epoch
+}
+
+TableGroup suppliers [note: 'Suppliers'] {
+  development_supplier_import_runs
+  supplier_cart_validations
+  supplier_catalog_checkpoints
+  supplier_country_coverage
+  supplier_coverage_exceptions
+  supplier_data_health
+  supplier_delivery_policies
+  supplier_dispatch_locations
+  supplier_import_errors
+  supplier_import_jobs
+  supplier_import_uploads
+  supplier_integration_history
+  supplier_integration_settings
+  supplier_management_profiles
+  supplier_offer_observations
+  supplier_offers
+  supplier_orders
+  supplier_products
+  supplier_profile_history
+  supplier_sync_runs
+  supplier_warehouse_stock
+  suppliers
+}
+
+TableGroup orders [note: 'Checkout, orders and payments'] {
+  checkout_quotes
+  checkout_rate_limits
+  credit_note_sequences
+  idempotency_keys
+  invoice_sequences
+  order_cancellation_requests
+  order_credit_notes
+  order_events
+  order_fulfillment_drafts
+  order_fulfillment_provider_log
+  order_invoices
+  order_items
+  order_notifications
+  order_payment_work
+  order_shipments
+  order_status_access
+  orders
+  payment_attempts
+  payment_events
+}
+
+TableGroup returns [note: 'Returns'] {
+  return_case_events
+  return_case_photos
+  return_cases
+  return_operations
+  return_policies
+  return_policy_events
+  return_product_facts
+  return_public_declarations
+}
+
+TableGroup customers [note: 'Customers and identity'] {
+  auth_account_consents
+  auth_account_deletion_intents
+  auth_account_deletion_receipts
+  auth_accounts
+  auth_email_codes
+  auth_email_consumption
+  auth_mail_outbox
+  auth_marketing_preferences
+  auth_rate_limits
+  auth_sessions
+  auth_test_mail
+  auth_users
+  auth_verifications
+  customer_addresses
+  customer_cart_items
+  customer_shopping
+  customer_shopping_receipts
+  customer_wishlist_items
+  customers
+}
+
+TableGroup search [note: 'Search indexing'] {
+  discovery_applied
+  discovery_control
+  discovery_dependencies
+  discovery_generations
+  discovery_index_failures
+  discovery_outbox
+  discovery_repair_requests
+  discovery_sessions
+  discovery_sources
+}

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-store Commerce API</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.35.0/swagger-ui.css"
+        integrity="sha384-WlYgdmXYOOBWL5apwjDEZwN+U3HmXSSu5R6V5aGxEcf7z+KuRNwBhoxKVN1i3D5I" crossorigin="anonymous">
+  <style>
+    body { margin: 0; }
+    .swagger-ui .topbar { display: none; }
+    .swagger-ui .info details { margin: 0.5rem 0; border: 1px solid #e3e3e3; border-radius: 6px; padding: 0.4rem 0.8rem; }
+    .swagger-ui .info details[open] { padding-bottom: 0.8rem; }
+    .swagger-ui .info summary { cursor: pointer; }
+    .swagger-ui .info table { border-collapse: collapse; margin: 0.5rem 0; }
+    .swagger-ui .info th, .swagger-ui .info td { border: 1px solid #e3e3e3; padding: 0.3rem 0.5rem; text-align: left; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5.35.0/swagger-ui-bundle.js"
+          integrity="sha384-gjRm0bEPMeTmMh5jT2cHccIwCUZSTd8YC+j0d0sXw0MdGEfScduGpSyF3ZSSLkX9" crossorigin="anonymous"></script>
+  <script>
+    window.ui = SwaggerUIBundle({
+      url: "openapi.json",
+      dom_id: "#swagger-ui",
+      supportedSubmitMethods: [],
+      docExpansion: "list",
+      filter: true,
+      deepLinking: true,
+      defaultModelsExpandDepth: -1,
+      operationsSorter: "alpha",
+    });
+  </script>
+</body>
+</html>
