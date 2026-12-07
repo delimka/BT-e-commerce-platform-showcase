@@ -5,7 +5,9 @@ from one codebase. A new store is configuration and data (domains, markets,
 languages, catalog rules, content), not a fork of the backend.
 
 The source code is private. This repository documents the design: architecture,
-the storefront API reference and the database model.
+the storefront API reference (exported from the running API) and the database
+model (generated from the SQL migrations). Admin routes and tables, infrastructure
+and deployment details are left out.
 
 - **API reference** — [`docs/api`](docs/api) ([interactive Swagger UI](https://delimka.github.io/BT-e-commerce-platform-showcase/api/)), storefront routes only
 - **Architecture** — [`docs/architecture.md`](docs/architecture.md): system, request, catalog and checkout flows, state machines
@@ -143,24 +145,8 @@ return state machines.
   order status links carry a read-only order access token.
 - **Localization.** Storefront, email and PDFs in English, Estonian and Russian.
 
-## Tech stack
-
-| Area | Tools |
-|---|---|
-| Frontend | Next.js 16 (App Router, Server Components), React 19, TanStack Query 5, Zustand 5, next-intl 4, Tailwind CSS 4 |
-| Backend | NestJS 12, TypeScript 5.9, class-validator, zod 4, better-auth |
-| Data | PostgreSQL 17, Redis, BullMQ |
-| Tooling | pnpm 10 workspaces, Turborepo 2, ESLint, Prettier |
-| Testing | Jest, PostgreSQL integration tests, Playwright end-to-end |
-
 ## Quality
 
 About 400 test files. CI runs lint, typecheck, unit tests, integration tests
 against PostgreSQL, sharded Playwright end-to-end tests and a dependency audit on
 every change.
-
-## About this repository
-
-The API reference is exported from the running API's OpenAPI document; the
-database model is generated from the SQL migrations. Admin routes and tables,
-infrastructure and deployment details are left out.

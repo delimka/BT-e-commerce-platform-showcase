@@ -7,10 +7,10 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
-        "summary": "Lets the storefront drop its own copies of catalog data after any catalog write.",
+        "summary": "Current catalog version; changes after every catalog write so the storefront can drop stale data.",
         "tags": [
           "Catalog"
         ],
@@ -34,7 +34,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -68,7 +68,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -102,7 +102,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -136,7 +136,7 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Every supplier offer for the cart's products.",
@@ -172,7 +172,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -227,7 +227,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Homepage hero slides.",
@@ -283,7 +283,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -338,7 +338,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -510,7 +510,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -552,7 +552,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -607,7 +607,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -672,7 +672,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -716,7 +716,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -832,7 +832,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -867,10 +867,10 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
-        "summary": "Readable brand address words (\"wella-professionals\") to the exact brand name.",
+        "summary": "Brand name for a brand URL slug.",
         "tags": [
           "Catalog"
         ],
@@ -893,7 +893,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "One stored image of the store.",
@@ -910,7 +910,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Product entries for the sitemap.",
@@ -927,7 +927,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Category entries for the sitemap.",
@@ -944,7 +944,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Brand entries for the sitemap.",
@@ -961,7 +961,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Product feed for merchant listings.",
@@ -989,7 +989,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1013,7 +1013,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Readiness of the API and its dependencies.",
@@ -1030,7 +1030,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Liveness probe.",
@@ -1052,7 +1052,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Readiness probe: database and cache reachable.",
@@ -1074,7 +1074,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1098,7 +1098,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Whether checkout is open and which features it offers.",
@@ -1125,7 +1125,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1166,7 +1166,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1206,7 +1206,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Download an order document with the guest order access.",
@@ -1247,7 +1247,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1281,7 +1281,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Order whose payment can be resumed after leaving the payment page.",
@@ -1325,7 +1325,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1376,7 +1376,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1424,7 +1424,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1474,7 +1474,7 @@
         },
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1514,7 +1514,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1554,7 +1554,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1594,7 +1594,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1634,7 +1634,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Payment provider callback; the API re-reads the payment from the provider.",
@@ -1660,7 +1660,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "security": [
@@ -1690,7 +1690,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "security": [
@@ -1711,7 +1711,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1733,7 +1733,7 @@
         "parameters": [],
         "responses": {
           "201": {
-            "description": "",
+            "description": "Created",
             "content": {
               "application/json": {
                 "schema": {
@@ -1757,7 +1757,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Account deletion status.",
@@ -1772,7 +1772,7 @@
         "parameters": [],
         "responses": {
           "201": {
-            "description": ""
+            "description": "Created"
           }
         },
         "summary": "Delete the account.",
@@ -1789,7 +1789,7 @@
         "parameters": [],
         "responses": {
           "201": {
-            "description": ""
+            "description": "Created"
           }
         },
         "summary": "Start account deletion after re-authentication.",
@@ -1806,7 +1806,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Available sign-in methods.",
@@ -1823,7 +1823,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Verify an email address with a code.",
@@ -1840,10 +1840,10 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
-        "summary": "Sign-in, sign-up, sign-out and password flows handled by the authentication library.",
+        "summary": "Session and sign-in flows handled by the authentication library (GET).",
         "tags": [
           "Identity"
         ],
@@ -1855,52 +1855,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
-          }
-        },
-        "summary": "Sign-in, sign-up, sign-out and password flows handled by the authentication library.",
-        "tags": [
-          "Identity"
-        ],
-        "description": "**Access:** Public · store from host",
-        "security": []
-      },
-      "put": {
-        "operationId": "IdentityController_operation_put",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Sign-in, sign-up, sign-out and password flows handled by the authentication library.",
-        "tags": [
-          "Identity"
-        ],
-        "description": "**Access:** Public · store from host",
-        "security": []
-      },
-      "delete": {
-        "operationId": "IdentityController_operation_delete",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Sign-in, sign-up, sign-out and password flows handled by the authentication library.",
-        "tags": [
-          "Identity"
-        ],
-        "description": "**Access:** Public · store from host",
-        "security": []
-      },
-      "patch": {
-        "operationId": "IdentityController_operation_patch",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Sign-in, sign-up, sign-out and password flows handled by the authentication library.",
@@ -1917,7 +1872,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1945,7 +1900,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -1969,7 +1924,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Current return policy of the store and market.",
@@ -1986,7 +1941,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -2031,7 +1986,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -2068,7 +2023,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "security": [
@@ -2102,7 +2057,7 @@
         ],
         "responses": {
           "201": {
-            "description": "",
+            "description": "Created",
             "content": {
               "application/json": {
                 "schema": {
@@ -2145,7 +2100,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "security": [
@@ -2179,7 +2134,7 @@
         ],
         "responses": {
           "201": {
-            "description": "",
+            "description": "Created",
             "content": {
               "application/json": {
                 "schema": {
@@ -2238,7 +2193,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -2297,7 +2252,7 @@
         ],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -2348,7 +2303,7 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "Created"
           }
         },
         "security": [
@@ -2392,7 +2347,7 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "Created"
           }
         },
         "security": [
@@ -2419,7 +2374,7 @@
         "parameters": [],
         "responses": {
           "202": {
-            "description": ""
+            "description": "Accepted"
           }
         },
         "summary": "Request access to an order's returns by order reference and email.",
@@ -2436,7 +2391,7 @@
         "parameters": [],
         "responses": {
           "201": {
-            "description": "",
+            "description": "Created",
             "content": {
               "application/json": {
                 "schema": {
@@ -2460,7 +2415,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -2486,7 +2441,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -2514,7 +2469,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Saved addresses.",
@@ -2533,7 +2488,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Add an address.",
@@ -2571,7 +2526,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Update, delete or set the default address (`operation`: update, delete, default).",
@@ -2592,7 +2547,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -2620,7 +2575,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -2657,7 +2612,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "Download a document of the customer's order.",
@@ -2678,7 +2633,7 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "",
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -2715,7 +2670,7 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "OK"
           }
         },
         "summary": "One of the customer's orders.",
