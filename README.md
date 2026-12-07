@@ -17,82 +17,78 @@ and deployment details are left out.
 
 ```mermaid
 flowchart TB
-  subgraph clients[Clients]
-    shopper([Shopper browser])
-    staff([Staff browser])
-    agent([AI agent])
-  end
+  shopper([Shopper]) --> proxy
+  staff([Staff]) --> proxy
+  agent([AI agent]) --> mcp
 
   proxy[Reverse proxy<br/>TLS · forwarded host]
-
-  subgraph front[Next.js applications]
-    web[Storefront<br/>Server Components<br/>TanStack Query · Zustand cart intent]
-    admin[Admin app<br/>server-side API transport]
-  end
-
   mcp[MCP server<br/>read-only catalog tools]
 
-  subgraph api[API · NestJS modular monolith]
+  subgraph front[Next.js applications]
     direction LR
-    ctx[Store context<br/>host → store]
-    identity[Identity<br/>better-auth sessions]
-    catalog[Catalog · Market<br/>public cache]
-    pricing[Pricing engine]
-    shipping[Shipping<br/>delivery markets · pickup points]
-    checkout[Checkout<br/>quotes · orders · payments]
-    returns[Returns]
-    documents[Order documents<br/>invoices · credit notes]
-    adminmods[Admin modules<br/>fulfilment · suppliers · content import<br/>merchandising · customers · exports]
+    web[Storefront<br/>Server Components · TanStack Query]
+    admin[Admin app<br/>server-side API calls]
   end
 
-  subgraph background[Background processes]
-    direction LR
-    worker[Supplier worker<br/>BullMQ consumer]
-    loops[Scheduled loops<br/>exchange rates · price sort keys<br/>document retention]
-    indexer[Search indexer]
-    mailer[Mail worker]
+  proxy --> web & admin
+
+  subgraph api[API · NestJS modular monolith]
+    ctx[Store context and access guards<br/>host → store_id · sessions · CSRF · rate limits]
+    subgraph modules[Use-case modules]
+      direction LR
+      catalog[Catalog<br/>listing · search · facets]
+      checkout[Checkout<br/>quotes · orders · payments · shipping]
+      account[Identity · account<br/>returns · order documents]
+      adminmods[Admin<br/>fulfilment · suppliers<br/>content · merchandising]
+    end
+    core[commerce-core<br/>money · VAT · pricing · state transitions]
+    ctx --> modules --> core
   end
+
+  web & admin --> ctx
+
+  payment{{Payment provider}}
+  carrier{{Carrier<br/>pickup points · labels}}
+  checkout <-->|redirect · webhook · read-back| payment
+  checkout --> carrier
+  adminmods --> carrier
 
   subgraph data[Data]
-    pg[(PostgreSQL<br/>source of truth<br/>outboxes · leases · rate limits)]
+    direction LR
+    pg[(PostgreSQL<br/>source of truth<br/>outboxes · job rows · leases)]
     redis[(Redis<br/>catalog cache · job queue)]
     search[(OpenSearch<br/>optional)]
   end
 
-  subgraph external[External services]
-    feeds[Supplier APIs and feeds<br/>REST · JSON · XML · CSV · XLSX · ODS]
-    payment[Payment provider]
-    carrier[Carrier<br/>pickup points · labels]
-    smtp[SMTP]
-    fx[Exchange-rate source]
-    llm[AI model provider]
+  api -->|SQL scoped by store_id| pg
+  catalog <-->|cache by store · market · locale| redis
+  catalog -.-> search
+  mcp -->|catalog reads| pg
+
+  subgraph workers[Background processes]
+    direction LR
+    supplier[Supplier worker<br/>catalog imports · AI drafts]
+    indexer[Search indexer]
+    mailer[Mail worker]
+    loops[Scheduled loops<br/>exchange rates · sort keys · retention]
   end
 
-  shopper --> proxy --> web
-  staff --> proxy --> admin
-  agent --> mcp
-  web --> ctx
-  admin --> adminmods
-  mcp -->|catalog reads| pg
-  ctx --> identity --> catalog & checkout & returns
-  catalog --> pricing
-  checkout --> pricing & shipping & documents
-  api --> pg
-  catalog <--> redis
-  checkout <-->|redirect · webhook · read-back| payment
-  shipping --> carrier
-  adminmods -->|create · status · cancel orders| feeds
-  adminmods -->|labels| carrier
-  pg -->|queued import jobs| worker
-  worker <--> redis
-  worker -->|catalog pages| feeds
-  worker --> pg
-  loops --> pg
+  pg <-->|claim jobs and outbox rows · write results| workers
+  redis -->|job queue| supplier
+  indexer --> search
+
+  feeds{{Supplier APIs and feeds<br/>REST · JSON · XML · CSV · XLSX}}
+  llm{{AI model provider}}
+  smtp{{SMTP}}
+  fx{{Exchange-rate source}}
+  supplier -->|catalog pages| feeds
+  supplier --> llm
+  adminmods -->|supplier orders| feeds
+  mailer --> smtp
   loops --> fx
-  worker -->|AI drafts| llm
-  pg -->|outbox| indexer --> search
-  catalog -.->|when enabled| search
-  pg -->|encrypted mail outbox| mailer --> smtp
+
+  classDef ext fill:#f4f4f4,stroke:#888,color:#333
+  class payment,carrier,feeds,llm,smtp,fx ext
 ```
 
 Detailed diagrams in [`docs/architecture.md`](docs/architecture.md): request pipeline,
