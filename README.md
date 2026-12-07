@@ -144,9 +144,3 @@ return state machines.
   `__Host-` prefixes in production. Guest checkout uses a per-store guest token;
   order status links carry a read-only order access token.
 - **Localization.** Storefront, email and PDFs in English, Estonian and Russian.
-
-## Quality
-
-About 400 test files. CI runs lint, typecheck, unit tests, integration tests
-against PostgreSQL, sharded Playwright end-to-end tests and a dependency audit on
-every change.
