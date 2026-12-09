@@ -47,7 +47,20 @@ flowchart LR
 
 ## Stores and markets
 
-`exchange_rates`, `store_categories`, `store_category_rules`, `store_delivery_markets`, `store_domains`, `store_legal_market_readiness`, `store_markets`, `store_media`, `store_products`, `store_promotions`, `store_suppliers`, `stores`
+| Table | Purpose |
+|---|---|
+| `exchange_rates` | Daily currency rates from a rate provider, stored as units per EUR. |
+| `store_categories` | Categories enabled in a store, with display name, sort order and target audiences. |
+| `store_category_rules` | Prioritised rules that place products into a store category by product type terms and tester / gift-set flags, optionally only inside another category. |
+| `store_delivery_markets` | Countries a store delivers to. |
+| `store_domains` | Hostnames that serve a store; one is marked primary. |
+| `store_legal_market_readiness` | Per-country launch checklist (legal, translations, seller, returns, delivery, payments, tax, products, support) with evidence and reviewer. |
+| `store_markets` | Countries a store sells in, with the currency for each and the default market. |
+| `store_media` | Images uploaded for a store (by purpose), with size, dimensions and hash. |
+| `store_products` | Products a store carries, with per-store overrides: enabled, slug, price, featured flag. |
+| `store_promotions` | Percentage discounts scoped to a category, brand or product, active between start and end dates. |
+| `store_suppliers` | Suppliers a store sources from, with priority, config and warehouse routing switch. |
+| `stores` | Storefronts: key, name, status, default currency and locale, supported locales, theme and config. |
 
 ```mermaid
 erDiagram
@@ -333,7 +346,30 @@ erDiagram
 
 ## Catalog and pricing
 
-`catalog_content_import_jobs`, `catalog_content_import_seen`, `catalog_price_sort_keys`, `catalog_price_sort_refreshes`, `categories`, `category_translations`, `merchandising_ai_runs`, `merchandising_ai_spend`, `pricing_profiles`, `pricing_rules`, `product_content`, `product_market_prices`, `product_matching_backfill`, `product_media`, `product_price_periods`, `product_search_documents`, `product_translations`, `product_variant_translations`, `product_variants`, `products`, `public_catalog_cache_buckets`, `public_catalog_cache_epoch`
+| Table | Purpose |
+|---|---|
+| `catalog_content_import_jobs` | Uploaded catalog-content files and their import: column mapping, mode, progress cursor, stats and issues; processed by a leased worker. |
+| `catalog_content_import_seen` | Identifiers already processed within an import job, so duplicate rows are skipped. |
+| `catalog_price_sort_keys` | Precomputed price per store, country and product, used to sort the catalog by price. |
+| `catalog_price_sort_refreshes` | When price sort keys were last rebuilt for a store and country, and for how many products. |
+| `categories` | Global category tree: parent, slug, name, content locale and SEO status. |
+| `category_translations` | Localised category name and SEO title / description. |
+| `merchandising_ai_runs` | AI merchandising requests: provider, model, request, result, status, cost, and when the result was published. |
+| `merchandising_ai_spend` | Total AI cost per month. |
+| `pricing_profiles` | Named pricing presets per store: markup, fixed fee, minimum margin and market discount. |
+| `pricing_rules` | Markup rules for a scope (scope type + id), ordered by priority, optionally based on a pricing profile. |
+| `product_content` | Product text per content key and locale: name, description, brand, attributes. |
+| `product_market_prices` | Observed market price of a product per store and country, with its sources and the run that collected it. |
+| `product_matching_backfill` | Progress cursor of the product-matching backfill, per entity. |
+| `product_media` | Product and variant images: source URL, cached URL, alt text, order and source supplier. |
+| `product_price_periods` | Price history per store, country and product: each price with the interval it was valid. |
+| `product_search_documents` | Normalised name, brand and search document per product and locale. |
+| `product_translations` | Localised product name, description and SEO fields. |
+| `product_variant_translations` | Localised variant attributes. |
+| `product_variants` | Sellable variants of a product: SKU, EAN / GTIN, title, attributes. |
+| `products` | Canonical products: category, slug, name, brand, description, status, audience. |
+| `public_catalog_cache_buckets` | Revision counter per public-catalog cache bucket; a bump invalidates that bucket. |
+| `public_catalog_cache_epoch` | Single row with the global public-catalog cache epoch and revision. |
 
 ```mermaid
 erDiagram
@@ -618,7 +654,30 @@ erDiagram
 
 ## Suppliers
 
-`development_supplier_import_runs`, `supplier_cart_validations`, `supplier_catalog_checkpoints`, `supplier_country_coverage`, `supplier_coverage_exceptions`, `supplier_data_health`, `supplier_delivery_policies`, `supplier_dispatch_locations`, `supplier_import_errors`, `supplier_import_jobs`, `supplier_import_uploads`, `supplier_integration_history`, `supplier_integration_settings`, `supplier_management_profiles`, `supplier_offer_observations`, `supplier_offers`, `supplier_orders`, `supplier_products`, `supplier_profile_history`, `supplier_sync_runs`, `supplier_warehouse_stock`, `suppliers`
+| Table | Purpose |
+|---|---|
+| `development_supplier_import_runs` | Development-only runs that import a supplier's catalog into a store category, with cursor and processed / linked / created counts. |
+| `supplier_cart_validations` | Result of checking a cart (by fingerprint) against supplier data, and whether the shopper acknowledged it. |
+| `supplier_catalog_checkpoints` | Incremental-sync watermark per supplier and source. |
+| `supplier_country_coverage` | Countries (and included / excluded postal prefixes) a supplier delivers to for a store, with dispatch location, service and evidence. |
+| `supplier_coverage_exceptions` | Exceptions to a coverage entry for a specific resource, with their effect. |
+| `supplier_data_health` | Last attempt, last success, last failure and outcome of each supplier's data feed. |
+| `supplier_delivery_policies` | Supplier shipping terms per store and country: method, price, tax, units per parcel, delivery days. |
+| `supplier_dispatch_locations` | Supplier warehouses / dispatch points per store, with country. |
+| `supplier_import_errors` | Per-record errors of a supplier import job (record index, external id, error code). |
+| `supplier_import_jobs` | Supplier import jobs (API or uploaded file): config, preview, status, stats, heartbeat. |
+| `supplier_import_uploads` | Files uploaded for supplier imports: name, digest, content. |
+| `supplier_integration_history` | Versioned history of a supplier's integration configuration in a store. |
+| `supplier_integration_settings` | Current integration configuration of a supplier in a store, with the sync schedule. |
+| `supplier_management_profiles` | Versioned supplier profile document per store. |
+| `supplier_offer_observations` | Freshness of offer data: when it was last observed, changed, attempted and failed, and how it was verified. |
+| `supplier_offers` | Supplier cost price, currency and stock for a supplier product. |
+| `supplier_orders` | Orders placed with a supplier for an order or shipment, with the supplier's order id and status. |
+| `supplier_products` | Supplier catalog items (external id, SKU, EAN, raw data) and how they were matched to our variants. |
+| `supplier_profile_history` | Snapshots of supplier profile changes, with changed fields and actor. |
+| `supplier_sync_runs` | Supplier catalog / offer sync runs: phase, cursors, counts, errors, lease and resume state. |
+| `supplier_warehouse_stock` | Stock quantity of a supplier product per warehouse. |
+| `suppliers` | Supplier registry: key, name, integration kind, capabilities, config and secret reference. |
 
 ```mermaid
 erDiagram
@@ -940,7 +999,27 @@ erDiagram
 
 ## Checkout, orders and payments
 
-`checkout_quotes`, `checkout_rate_limits`, `credit_note_sequences`, `idempotency_keys`, `invoice_sequences`, `order_cancellation_requests`, `order_credit_notes`, `order_events`, `order_fulfillment_drafts`, `order_fulfillment_provider_log`, `order_invoices`, `order_items`, `order_notifications`, `order_payment_work`, `order_shipments`, `order_status_access`, `orders`, `payment_attempts`, `payment_events`
+| Table | Purpose |
+|---|---|
+| `checkout_quotes` | Versioned, expiring checkout snapshots with recalculated totals and supplier routing. |
+| `checkout_rate_limits` | Checkout request counters per store, actor and time window. |
+| `credit_note_sequences` | Last credit-note number per issuer registration and year. |
+| `idempotency_keys` | Stored responses for idempotent requests, keyed by scope and key, with the request hash. |
+| `invoice_sequences` | Last invoice number per issuer registration and year. |
+| `order_cancellation_requests` | Customer requests to cancel an order, with status. |
+| `order_credit_notes` | Credit notes issued against an order's invoice: number, amount, snapshot and PDF. |
+| `order_events` | Append-only order history: event kind and status transition. |
+| `order_fulfillment_drafts` | Operator-confirmed, immutable submissions of an order (or part of it) to a fulfilment provider; not an automatic outbox. |
+| `order_fulfillment_provider_log` | Redacted request / response log of fulfilment-provider calls per draft; diagnostic only, never order truth. |
+| `order_invoices` | Invoices issued for an order: number, snapshot, PDF and retention dates. |
+| `order_items` | Order lines with product, variant and offer snapshots, quantity and prices. |
+| `order_notifications` | Order emails to send (by kind and event), with queueing, retries and lease. |
+| `order_payment_work` | Post-payment follow-up per order (payment email enqueueing), with retries and lease. |
+| `order_shipments` | Shipments of an order per supplier and warehouse: allocated items, carrier, cost, delivery window, tracking. |
+| `order_status_access` | Hashed, expiring tokens for viewing an order's status without logging in. |
+| `orders` | Orders: status, totals, customer or guest, contact / address / quote / legal snapshots. |
+| `payment_attempts` | Payment attempts with the provider: references, amount, status, redirect URL, method. |
+| `payment_events` | Provider events for a payment attempt, deduplicated by hash, with processing result. |
 
 ```mermaid
 erDiagram
@@ -1253,7 +1332,16 @@ erDiagram
 
 ## Returns
 
-`return_case_events`, `return_case_photos`, `return_cases`, `return_operations`, `return_policies`, `return_policy_events`, `return_product_facts`, `return_public_declarations`
+| Table | Purpose |
+|---|---|
+| `return_case_events` | Return case timeline: status changes and notes (public or internal). |
+| `return_case_photos` | Photos attached to a return case. |
+| `return_cases` | Return / withdrawal cases for an order: items, reason, status, deadlines, policy version, outcome. |
+| `return_operations` | Operation ids per order and the return case each one created (deduplicates repeated submissions). |
+| `return_policies` | Versioned store return policies: jurisdiction, terms, documents, approvals, effective dates, publication. |
+| `return_policy_events` | History of return policy state changes, with actor and evidence. |
+| `return_product_facts` | Per-product (or variant) facts for statutory return exceptions: hygiene seal, custom-made, etc., with provenance and review. |
+| `return_public_declarations` | Withdrawal declarations submitted through the public form (name, email, order reference), matched to an order when possible. |
 
 ```mermaid
 erDiagram
@@ -1419,7 +1507,27 @@ erDiagram
 
 ## Customers and identity
 
-`auth_account_consents`, `auth_account_deletion_intents`, `auth_account_deletion_receipts`, `auth_accounts`, `auth_email_codes`, `auth_email_consumption`, `auth_mail_outbox`, `auth_marketing_preferences`, `auth_rate_limits`, `auth_sessions`, `auth_test_mail`, `auth_users`, `auth_verifications`, `customer_addresses`, `customer_cart_items`, `customer_shopping`, `customer_shopping_receipts`, `customer_wishlist_items`, `customers`
+| Table | Purpose |
+|---|---|
+| `auth_account_consents` | Which terms and privacy-policy versions a user accepted, when and in which store. |
+| `auth_account_deletion_intents` | Pending account-deletion requests awaiting re-verification (session or OAuth). |
+| `auth_account_deletion_receipts` | Expiring record that an account deletion was completed. |
+| `auth_accounts` | Login methods linked to a user: OAuth provider accounts with tokens, or a password. |
+| `auth_email_codes` | Hashed, expiring email login / verification codes with attempt counts. |
+| `auth_email_consumption` | Consumed email tokens, to prevent reuse. |
+| `auth_mail_outbox` | Encrypted outbox of auth emails, sent by a leased worker with retries. |
+| `auth_marketing_preferences` | Marketing email opt-in per user. |
+| `auth_rate_limits` | Auth request counters per store, actor, operation and time window. |
+| `auth_sessions` | Login sessions: token, user, store, expiry, IP and user agent. |
+| `auth_test_mail` | Auth emails (codes, verification tokens) captured for tests instead of being sent. |
+| `auth_users` | User accounts: name, email, email-verified flag, avatar. |
+| `auth_verifications` | Pending verification values by identifier, with expiry. |
+| `customer_addresses` | Saved customer addresses, with a default flag. |
+| `customer_cart_items` | Cart lines: product, variant, quantity, preferred supplier offer. |
+| `customer_shopping` | Per-store shopping state of a customer (parent of cart and wishlist), with a version counter. |
+| `customer_shopping_receipts` | Stored results of cart / wishlist operations by idempotency key. |
+| `customer_wishlist_items` | Products on a customer's wishlist. |
+| `customers` | Customer profiles: email, phone, preferred locale, link to the auth user. |
 
 ```mermaid
 erDiagram
@@ -1685,7 +1793,17 @@ erDiagram
 
 ## Search indexing
 
-`discovery_applied`, `discovery_control`, `discovery_dependencies`, `discovery_generations`, `discovery_index_failures`, `discovery_outbox`, `discovery_repair_requests`, `discovery_sessions`, `discovery_sources`
+| Table | Purpose |
+|---|---|
+| `discovery_applied` | Product revisions already written to a search-index generation. |
+| `discovery_control` | Single-row switch that enables change capture for indexing. |
+| `discovery_dependencies` | Reindex work triggered by a change to a shared entity (kind + scope), processed with a cursor and retries. |
+| `discovery_generations` | Search-index builds: backfill, reconciliation, health check and promotion to active. |
+| `discovery_index_failures` | Products that failed to index in a generation, with retries and a permanent-failure flag. |
+| `discovery_outbox` | Products queued for (re)indexing, with retries and dead-lettering. |
+| `discovery_repair_requests` | Requests to reindex a product in a specific generation. |
+| `discovery_sessions` | Search pagination sessions holding a point-in-time snapshot of an index generation. |
+| `discovery_sources` | Latest change revision of each product; the source of what needs indexing. |
 
 ```mermaid
 erDiagram
