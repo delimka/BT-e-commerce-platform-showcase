@@ -9,9 +9,14 @@ for, and a diagram. In the diagram, tables of the group have their columns, and
 tables from other groups show up without columns if a foreign key points to them.
 `||--o{` means one-to-many (required), `|o--o{` one-to-many (optional), `--o|` one-to-one.
 
+The diagrams here are small because GitHub decides their size.
+**[Open them full screen](https://delimka.github.io/BT-e-commerce-platform-showcase/database/diagrams.html)**: zoom with the mouse wheel, drag to move, one group per tab.
+
 ## Domains
 
 An arrow goes from a group to the group its foreign keys point to. The number is how many keys.
+
+[Open full screen ↗](https://delimka.github.io/BT-e-commerce-platform-showcase/database/diagrams.html#domains)
 
 ```mermaid
 flowchart LR
@@ -62,6 +67,8 @@ flowchart LR
 | `store_promotions` | Discounts in a store. Can be for a category, a brand or one product, and only for some dates. |
 | `store_suppliers` | Which suppliers a store buys from and which one is tried first. |
 | `stores` | The shops themselves: name, currency, languages, theme and settings. |
+
+[Open full screen ↗](https://delimka.github.io/BT-e-commerce-platform-showcase/database/diagrams.html#stores-and-markets)
 
 ```mermaid
 erDiagram
@@ -372,6 +379,8 @@ erDiagram
 | `public_catalog_cache_buckets` | A counter for each part of the catalog cache. When it goes up, that part of the cache is old and gets rebuilt. |
 | `public_catalog_cache_epoch` | One counter for the whole catalog cache. Bump it and all cache is old. |
 
+[Open full screen ↗](https://delimka.github.io/BT-e-commerce-platform-showcase/database/diagrams.html#catalog-and-pricing)
+
 ```mermaid
 erDiagram
   catalog_content_import_jobs {
@@ -679,6 +688,8 @@ erDiagram
 | `supplier_sync_runs` | Each sync with a supplier: what step it is on, how many items it saw and changed, errors. |
 | `supplier_warehouse_stock` | How many pieces of a product are in each supplier warehouse. |
 | `suppliers` | The suppliers themselves: name, how we connect to them, what they support. |
+
+[Open full screen ↗](https://delimka.github.io/BT-e-commerce-platform-showcase/database/diagrams.html#suppliers)
 
 ```mermaid
 erDiagram
@@ -1022,6 +1033,8 @@ erDiagram
 | `payment_attempts` | Each try to pay for an order and how it went. |
 | `payment_events` | Messages from the payment provider about a payment. Each one is handled only once. |
 
+[Open full screen ↗](https://delimka.github.io/BT-e-commerce-platform-showcase/database/diagrams.html#checkout-orders-and-payments)
+
 ```mermaid
 erDiagram
   checkout_quotes {
@@ -1344,6 +1357,8 @@ erDiagram
 | `return_product_facts` | Why a product can not be returned by law, like a broken hygiene seal or made to order. |
 | `return_public_declarations` | Return requests sent through the public form without login. We try to find the order for them. |
 
+[Open full screen ↗](https://delimka.github.io/BT-e-commerce-platform-showcase/database/diagrams.html#returns)
+
 ```mermaid
 erDiagram
   return_case_events {
@@ -1529,6 +1544,8 @@ erDiagram
 | `customer_shopping_receipts` | Idempotency receipts for cart and wishlist changes, so a double click does not add things twice. |
 | `customer_wishlist_items` | Products the customer saved for later. |
 | `customers` | Customer profile: email, phone, language. |
+
+[Open full screen ↗](https://delimka.github.io/BT-e-commerce-platform-showcase/database/diagrams.html#customers-and-identity)
 
 ```mermaid
 erDiagram
@@ -1805,6 +1822,8 @@ erDiagram
 | `discovery_repair_requests` | Requests to fix one product in the search index. |
 | `discovery_sessions` | Keeps search results the same while a user pages through them (point-in-time snapshot of the index). |
 | `discovery_sources` | The latest change of each product. Search uses it to know what to update. |
+
+[Open full screen ↗](https://delimka.github.io/BT-e-commerce-platform-showcase/database/diagrams.html#search-indexing)
 
 ```mermaid
 erDiagram

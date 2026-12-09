@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Database diagrams · Multi-store Commerce</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --tab: #f6f8fa; --active: #0969da;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0d1117; --fg: #e6edf3; --muted: #9198a1; --line: #3d444d; --tab: #151b23; --active: #4493f8; }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+      font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    body { display: flex; flex-direction: column; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+      padding: 8px 12px; border-bottom: 1px solid var(--line); }
+    header h1 { font-size: 15px; margin: 0 8px 0 0; white-space: nowrap; }
+    nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+    nav a, .tools button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px;
+      background: var(--tab); color: var(--fg); text-decoration: none; font: inherit; cursor: pointer; }
+    nav a[aria-current="page"] { border-color: var(--active); color: var(--active); font-weight: 600; }
+    .tools { display: flex; gap: 4px; align-items: center; }
+    .tools a { color: var(--muted); margin-left: 6px; }
+    main { flex: 1; min-height: 0; position: relative; }
+    #view { position: absolute; inset: 0; overflow: hidden; cursor: grab; }
+    #view:active { cursor: grabbing; }
+    #view svg { display: block; }
+    #status { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); pointer-events: none; }
+    #status[hidden] { display: none; }
+    #scratch { position: fixed; left: -100000px; top: 0; visibility: hidden; }
+    .hint { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Database diagrams</h1>
+    <nav id="tabs"></nav>
+    <div class="tools">
+      <button type="button" id="zoom-out" title="Zoom out">−</button>
+      <button type="button" id="zoom-in" title="Zoom in">+</button>
+      <button type="button" id="fit" title="Fit to screen">Fit</button>
+      <span class="hint">drag to move · wheel to zoom</span>
+      <a href="https://github.com/delimka/BT-e-commerce-platform-showcase/blob/main/docs/database/README.md">Back to docs</a>
+    </div>
+  </header>
+  <main>
+    <div id="view"></div>
+    <div id="status">Loading…</div>
+  </main>
+  <div id="scratch" aria-hidden="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.min.js"
+          integrity="sha384-z0cuOi4jvuyyFKlaE/uufTDT1IuX+FasUgwIYWcQpTQbzihEruzZs4waB7YMxREO" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.2/dist/svg-pan-zoom.min.js"
+          integrity="sha384-GGX4llYprEPGp9w5caepn95YWAEflHnsA5ewt+Y+cBEb95og5cXKllnWKSELlzbx" crossorigin="anonymous"></script>
+  <script>
+    // The diagrams are read from README.md next to this page, so there is only one copy of them.
+    const view = document.getElementById("view");
+    const status = document.getElementById("status");
+    const tabs = document.getElementById("tabs");
+    const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    let sections = [];
+    let panZoom = null;
+    const rendered = new Map();
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: dark ? "dark" : "default",
+      maxTextSize: 200000,
+      er: { useMaxWidth: false },
+      flowchart: { useMaxWidth: false },
+    });
+
+    function parse(md) {
+      const out = [];
+      let heading = "Overview", code = null;
+      for (const line of md.split(/\r?\n/)) {
+        if (code !== null) {
+          if (line.startsWith("```")) { out.push({ title: heading, id: slug(heading), code: code.join("\n") }); code = null; }
+          else code.push(line);
+        } else if (line.startsWith("## ")) heading = line.slice(3).trim();
+        else if (line.startsWith("```mermaid")) code = [];
+      }
+      return out;
+    }
+
+    async function show(id) {
+      const section = sections.find((s) => s.id === id) || sections[0];
+      for (const a of tabs.children) {
+        if (a.dataset.id === section.id) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      }
+      document.title = section.title + " · Database diagrams";
+      if (panZoom) { panZoom.destroy(); panZoom = null; }
+      view.replaceChildren();
+      status.hidden = false;
+      status.textContent = "Drawing " + section.title + "…";
+      try {
+        if (!rendered.has(section.id)) {
+          const { svg } = await mermaid.render("d-" + section.id, section.code, document.getElementById("scratch"));
+          rendered.set(section.id, svg);
+        }
+        view.innerHTML = rendered.get(section.id);
+        const svg = view.querySelector("svg");
+        svg.style.maxWidth = "none";
+        svg.setAttribute("width", "100%");
+        svg.setAttribute("height", "100%");
+        panZoom = svgPanZoom(svg, { zoomScaleSensitivity: 0.3, minZoom: 0.05, maxZoom: 30, fit: true, center: true });
+        readable();
+        status.hidden = true;
+      } catch (e) {
+        status.textContent = "Could not draw this diagram: " + e.message;
+      }
+    }
+    // Big diagrams fitted to the screen get too small to read. Measure how tall the text is
+    // on screen and zoom in (around the centre) until it is readable; Fit still shows it all.
+    function readable() {
+      const heights = [...view.querySelectorAll("text, .nodeLabel, .label span")]
+        .map((el) => el.getBoundingClientRect().height)
+        .filter((h) => h > 0)
+        .sort((a, b) => a - b);
+      if (!heights.length) return;
+      const median = heights[Math.floor(heights.length / 2)];
+      const factor = 15 / median;
+      if (factor > 1) panZoom.zoom(panZoom.getZoom() * factor);
+    }
+
+    document.getElementById("zoom-in").onclick = () => panZoom && panZoom.zoomIn();
+    document.getElementById("zoom-out").onclick = () => panZoom && panZoom.zoomOut();
+    document.getElementById("fit").onclick = () => panZoom && (panZoom.resize(), panZoom.fit(), panZoom.center());
+    addEventListener("resize", () => panZoom && (panZoom.resize(), panZoom.fit(), panZoom.center()));
+    addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+    fetch("README.md")
+      .then((r) => { if (!r.ok) throw new Error("README.md: HTTP " + r.status); return r.text(); })
+      .then((md) => {
+        sections = parse(md);
+        for (const s of sections) {
+          const a = document.createElement("a");
+          a.href = "#" + s.id;
+          a.dataset.id = s.id;
+          a.textContent = s.title;
+          tabs.append(a);
+        }
+        show(location.hash.slice(1));
+      })
+      .catch((e) => { status.textContent = "Could not load diagrams: " + e.message; });
+  </script>
+</body>
+</html>

@@ -12,7 +12,7 @@ are not included.
 
 - **API docs** — [`docs/api`](docs/api) ([try it in Swagger UI](https://delimka.github.io/BT-e-commerce-platform-showcase/api/)), only the shop routes
 - **Architecture** — [`docs/architecture.md`](docs/architecture.md): how requests, catalog, checkout and payments work, plus order and return statuses
-- **Database** — [`docs/database`](docs/database/README.md): 111 tables and 164 foreign keys in 7 groups, each table explained in a few words, plus [`schema.dbml`](docs/database/schema.dbml) to open in dbdiagram.io
+- **Database** — [`docs/database`](docs/database/README.md): 111 tables and 164 foreign keys in 7 groups, each table explained in a few words, plus [`schema.dbml`](docs/database/schema.dbml) to open in dbdiagram.io. The diagrams can be opened [full screen](https://delimka.github.io/BT-e-commerce-platform-showcase/database/diagrams.html)
 
 ## Architecture
 
