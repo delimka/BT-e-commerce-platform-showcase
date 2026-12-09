@@ -1,8 +1,8 @@
 # Architecture
 
-How the parts of the platform work together. Every diagram follows the running code:
-state machines are the transition tables the services enforce, and table names are
-the real ones from the [database model](database/README.md).
+How the parts of the platform work together. The diagrams are made from the real
+code: the status diagrams are the same transition tables the code checks, and table
+names are real ones from the [database](database/README.md).
 
 - [System](#system)
 - [Request pipeline](#request-pipeline)
@@ -15,16 +15,17 @@ the real ones from the [database model](database/README.md).
 
 ## System
 
-The system diagram is on the [main page](../README.md#architecture).
+The big picture is on the [main page](../README.md#architecture).
 
-- **One API, many stores.** Store-sensitive modules run behind the store context;
-  every query and write carries `store_id`.
-- **PostgreSQL coordinates the work.** Import jobs, search updates and mail go through
-  PostgreSQL tables (`supplier_import_jobs`, `discovery_outbox`, `auth_mail_outbox`)
-  before any process acts on them, so a restart loses nothing. Redis holds the
-  public catalog cache and the job queue only.
-- **Stateless processes.** API replicas share no memory; recurring work claims rows
-  with leases and `FOR UPDATE SKIP LOCKED`, so replicas never process the same item twice.
+- **One API for all shops.** Everything that depends on the shop first finds out
+  which shop it is, and every query and write has `store_id`.
+- **PostgreSQL is where work is planned.** Imports, search updates and emails are
+  first written as rows (`supplier_import_jobs`, `discovery_outbox`,
+  `auth_mail_outbox`), and only then some process picks them up. So if something
+  restarts, nothing is lost. Redis only has the catalog cache and the job queue.
+- **Processes don't keep state.** API copies don't share memory. Repeating jobs take
+  rows with a lease and `FOR UPDATE SKIP LOCKED`, so two copies never do the same
+  job twice.
 
 ## Request pipeline
 
@@ -54,8 +55,9 @@ flowchart TD
   repo --> respond
 ```
 
-Refusals use stable codes (`invalid_origin`, `guest_access_required`,
-`admin_permission_denied`, `rate_limited` …). Admin refusals are audited.
+When a request is refused, the error always has a fixed code (`invalid_origin`,
+`guest_access_required`, `admin_permission_denied`, `rate_limited` …). Refused admin
+requests are written to the audit log.
 
 ## Catalog pipeline
 
@@ -116,11 +118,12 @@ flowchart TB
   products -.->|discovery outbox| idx --> shop
 ```
 
-- Shoppers never wait on a supplier: browsing runs on the normalized local catalog.
-  Live stock and price are re-checked at checkout where the supplier supports it.
-- Content (descriptions, images, translations) is keyed by EAN and does not depend
-  on a product existing; it attaches when a matching product arrives.
-- A catalog change advances the invalidation clock instead of deleting cache keys.
+- Shoppers never wait for a supplier, browsing uses our own copy of the catalog.
+  At checkout we check stock and price with the supplier again, if the supplier
+  allows it.
+- Texts, pictures and translations are stored by EAN. They can exist before the
+  product does, and get attached when a product with that EAN shows up.
+- When the catalog changes we bump a counter instead of deleting cache keys.
 
 ## Checkout and payment
 
@@ -161,16 +164,17 @@ sequenceDiagram
   end
 ```
 
-- The webhook is a signal, not proof: the order changes only after the API reads
-  the payment from the provider. A recovery loop does the same for payments whose
-  webhook never arrived.
-- Repeating a quote or order request with the same key returns the first result; the
-  same key with a different body is `409 idempotency_conflict`.
-- Totals come from the stored quote; client-sent prices are ignored.
+- A webhook only says "go check". The order changes only after the API asks the
+  provider about the payment itself. A loop running every few minutes does the same
+  for payments where the webhook never came.
+- Same quote or order request with the same key gives back the first result. Same key
+  but different body gives `409 idempotency_conflict`.
+- Totals are taken from the saved quote. Prices sent by the browser are ignored.
 
 ## Order lifecycle
 
-The transition table enforced on every order change (`assertOrderTransition`):
+Which status an order can go to from which. The code checks this on every change
+(`assertOrderTransition`):
 
 ```mermaid
 stateDiagram-v2
@@ -203,16 +207,16 @@ stateDiagram-v2
   refunded --> [*]
 ```
 
-Not every edge is drawn (for example, any paid state can move straight to
-`refunded`). A late payment on an expired or cancelled order, a reversal or two
-successful attempts move the order to `payment_review_required`, which holds
-fulfilment until someone reviews it.
+Not every arrow is drawn (for example, any paid status can go straight to
+`refunded`). If money comes for an expired or cancelled order, or a payment is
+reversed, or the customer paid twice, the order goes to `payment_review_required`.
+Then nothing gets shipped until a person looks at it.
 
 ## Supplier fulfilment
 
-One customer order becomes one supplier order per supplier. Staff review and confirm
-each one; the API then submits it through the supplier adapter and logs every
-provider call (`order_fulfillment_provider_log`).
+One customer order turns into one supplier order for each supplier. Staff check and
+confirm each one, then the API sends it through the supplier adapter and logs every
+call to the provider (`order_fulfillment_provider_log`).
 
 ```mermaid
 stateDiagram-v2
@@ -232,10 +236,12 @@ stateDiagram-v2
   cancelled --> [*]
 ```
 
-- A request that may have reached the supplier is never retried blindly: it becomes
-  `uncertain` until it is checked against the supplier's records.
-- Optimistic versions on every draft stop two staff members from submitting the same order.
-- Cancellation goes to the supplier first; only a supplier success marks the draft cancelled.
+- If we don't know whether the supplier got the request, we don't just send it
+  again. It becomes `uncertain` until someone checks with the supplier.
+- Every draft has a version number (optimistic locking), so two people can't send the
+  same order.
+- To cancel, we ask the supplier first. Only if the supplier says OK the draft becomes
+  cancelled.
 
 ## Returns
 
@@ -258,20 +264,22 @@ stateDiagram-v2
   closed --> [*]
 ```
 
-Guests open a return with the order access token; signed-in customers from their
-account. Each step is a `return_case_events` row. Every order keeps the version of
-the return policy in force when it was placed (`orders.return_policy_version`).
+Guests start a return with the order access token, logged-in customers from their
+account. Every step is saved as a row in `return_case_events`. Each order remembers
+which version of the return rules was active when it was made
+(`orders.return_policy_version`).
 
 ## Background work
 
-| Process | Trigger | Work |
+| Process | Starts when | What it does |
 |---|---|---|
-| Supplier worker | `supplier_import_jobs` rows, dispatched to the BullMQ queue | Full or incremental catalog import per supplier, scheduled imports, content library imports, AI merchandising drafts |
-| Search indexer | `discovery_outbox` | Projects products into search documents; optional |
-| Mail worker | `auth_mail_outbox` (encrypted) | Account, security and order emails over SMTP |
-| Payment recovery | Interval with leases, inside the API | Reads back stale payment attempts; queues order confirmations |
-| Exchange rates | Interval | Refreshes `exchange_rates` |
-| Price sort keys | Interval | Rebuilds `catalog_price_sort_keys` so listings sort by price in SQL |
-| Document retention | Interval with an advisory lock | Purges invoice PDFs and superseded policy documents past retention, in batches; ledger rows stay |
+| Supplier worker | A row in `supplier_import_jobs`, sent to the BullMQ queue | Imports supplier catalogs (all or only changes), scheduled imports, imports of texts, AI drafts for the catalog |
+| Search indexer | A row in `discovery_outbox` | Turns products into search documents. Optional |
+| Mail worker | A row in `auth_mail_outbox` (encrypted) | Sends account, security and order emails over SMTP |
+| Payment recovery | Every few minutes, inside the API, with leases | Asks the provider about payments that got stuck, queues order confirmation emails |
+| Exchange rates | On a timer | Updates `exchange_rates` |
+| Price sort keys | On a timer | Rebuilds `catalog_price_sort_keys` so sorting by price is done in SQL |
+| Document retention | On a timer, with an advisory lock | Deletes old invoice PDFs and old policy documents in batches when their keep time is over. The records themselves stay |
 
-The supplier and mail workers report a heartbeat and drain their work on shutdown.
+The supplier and mail workers send a heartbeat, and when they shut down they finish
+what they started first.

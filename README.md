@@ -1,17 +1,18 @@
 # Multi-store Commerce Platform
 
-A headless commerce platform that runs several storefronts and several suppliers
-from one codebase. A new store is configuration and data (domains, markets,
-languages, catalog rules, content), not a fork of the backend.
+An online shop platform that can run many shops at once, and sell products from
+many suppliers. All shops use the same code. To open a new shop you don't copy
+the backend, you just add settings and data: domain, countries, languages,
+category rules, texts.
 
-The source code is private. This repository documents the design: architecture,
-the storefront API reference (exported from the running API) and the database
-model (generated from the SQL migrations). Admin routes and tables, infrastructure
-and deployment details are left out.
+The code itself is private. Here you can see how it is built: the architecture,
+the API docs (exported straight from the running API) and the database
+(generated from the SQL migrations). Admin stuff, servers and deployment
+are not included.
 
-- **API reference** — [`docs/api`](docs/api) ([interactive Swagger UI](https://delimka.github.io/BT-e-commerce-platform-showcase/api/)), storefront routes only
-- **Architecture** — [`docs/architecture.md`](docs/architecture.md): system, request, catalog and checkout flows, state machines
-- **Database model** — [`docs/database`](docs/database/README.md): 111 tables and 164 foreign keys in 7 domains, plus [`schema.dbml`](docs/database/schema.dbml) for dbdiagram.io
+- **API docs** — [`docs/api`](docs/api) ([try it in Swagger UI](https://delimka.github.io/BT-e-commerce-platform-showcase/api/)), only the shop routes
+- **Architecture** — [`docs/architecture.md`](docs/architecture.md): how requests, catalog, checkout and payments work, plus order and return statuses
+- **Database** — [`docs/database`](docs/database/README.md): 111 tables and 164 foreign keys in 7 groups, each table explained in a few words, plus [`schema.dbml`](docs/database/schema.dbml) to open in dbdiagram.io
 
 ## Architecture
 
@@ -91,52 +92,53 @@ flowchart TB
   class payment,carrier,feeds,llm,smtp,fx ext
 ```
 
-Detailed diagrams in [`docs/architecture.md`](docs/architecture.md): request pipeline,
-catalog pipeline, checkout and payment sequence, and the order, fulfilment and
-return state machines.
+More diagrams are in [`docs/architecture.md`](docs/architecture.md): what happens
+with a request, how products get into the catalog, how checkout and payment work,
+and what statuses orders, supplier orders and returns go through.
 
-| Part | Role |
+| Part | What it does |
 |---|---|
-| `apps/web` | One Next.js App Router storefront for every store; the store is resolved from the hostname |
-| `apps/admin` | Staff back office: catalog, pricing, orders, fulfilment, returns, content |
-| `apps/api` | NestJS modular monolith and the source of truth |
-| `apps/worker` | Background jobs: supplier sync, order submission and status, exchange rates, mail, documents, search indexing |
-| `apps/mcp` | Read-only MCP server that lets AI agents search the catalog |
-| `packages/commerce-core` | Framework-free domain rules: money, pricing, VAT, stock, checkout policy |
+| `apps/web` | The shop website (Next.js App Router). One app for all shops, it looks at the domain to know which shop it is |
+| `apps/admin` | Admin panel for staff: catalog, prices, orders, fulfilment, returns, texts |
+| `apps/api` | The backend (NestJS modular monolith). It has the final say on everything |
+| `apps/worker` | Background jobs: supplier sync, sending orders to suppliers and checking their status, exchange rates, emails, documents, search index |
+| `apps/mcp` | MCP server so AI agents can search the catalog. Read-only |
+| `packages/commerce-core` | Business rules without any framework: money, prices, VAT, stock, checkout rules |
 | `packages/database` | SQL migrations and PostgreSQL access |
-| `packages/suppliers` | Supplier adapter contract and implementations |
-| `packages/search` | Search index projection |
-| `packages/identity-mail`, `packages/order-documents` | Transactional email and order PDFs |
-| `packages/config`, `packages/types`, `packages/ui` | Typed configuration, shared DTO types, UI primitives |
+| `packages/suppliers` | Supplier adapters, one per supplier, all with the same interface |
+| `packages/search` | Turns products into search documents |
+| `packages/identity-mail`, `packages/order-documents` | Emails and order PDFs |
+| `packages/config`, `packages/types`, `packages/ui` | Config, shared DTO types, UI components |
 
-## Design decisions
+## Main ideas
 
-- **Store isolation.** Every request resolves its store from a controlled
-  `store_domains` table. Every store-sensitive query and write is scoped by
-  `store_id` in SQL; cache and idempotency keys include the store.
-- **Independent dimensions.** Store, language, market (delivery country) and
-  currency are separate. One store can sell to several markets in several languages.
-- **Server-side truth.** The API recalculates prices, totals, VAT, delivery and
-  stock; values sent by a client are never trusted. Money is integer minor units
-  with an explicit currency; rates are basis points.
-- **Safe checkout.** Quotes are versioned snapshots. Creating a quote or an order
-  needs an idempotency key, runs in a database transaction, and replaying the same
-  request returns the first result.
-- **Payments by read-back.** A payment webhook only triggers a check; the API reads
-  the payment from the provider before changing an order.
-- **Normalized catalog.** Suppliers deliver feeds in different formats through
-  adapters into one normalized catalog. Browsing and checkout run on local data and
-  never wait on a live supplier call.
-- **Pricing engine.** Manual override first, otherwise the cheapest eligible
-  supplier offer plus the store's markup rules, then market VAT.
-- **Split fulfilment.** One customer order can become several supplier orders,
-  submitted and tracked by background jobs with retries.
-- **Durable state in PostgreSQL.** Redis holds the catalog cache and the job queue
-  only. Catalog caches are keyed by store, market, language and a PostgreSQL
-  invalidation clock, so a catalog change invalidates them without a scan.
-- **Bounded work.** Cursor pagination, batch-sized background jobs and indexed SQL
-  filtering keep memory and query count flat as the catalog grows.
-- **Sessions.** Customer and staff sessions are separate, HttpOnly cookies with
-  `__Host-` prefixes in production. Guest checkout uses a per-store guest token;
-  order status links carry a read-only order access token.
-- **Localization.** Storefront, email and PDFs in English, Estonian and Russian.
+- **Shops don't see each other.** The shop is picked by the domain, from the
+  `store_domains` table. Every SQL query has `store_id` in it, and cache and
+  idempotency keys include the shop too.
+- **Shop, language, country and currency are separate things.** One shop can sell to
+  several countries in several languages.
+- **Server counts everything.** Prices, totals, VAT, delivery and stock are always
+  calculated by the API. Whatever the browser sends is not trusted. Money is stored
+  as whole cents with a currency, percents as basis points.
+- **Checkout can't create double orders.** A quote is a saved snapshot with a
+  version. Making a quote or an order needs an idempotency key and runs in one
+  transaction. Send the same request again and you get the same result back.
+- **Webhook is not enough for payments.** When the payment provider sends a webhook,
+  the API asks the provider itself what happened, and only then changes the order.
+- **One catalog for all suppliers.** Suppliers send data in different formats,
+  adapters turn it into one common format. Browsing and checkout work on our own
+  data and never wait for a supplier.
+- **How price is chosen.** If someone set the price by hand, that one wins.
+  If not, we take the cheapest supplier offer that fits, add the shop markup, then
+  add VAT of the country.
+- **One order, many suppliers.** One customer order can turn into several supplier
+  orders. Background jobs send them and follow them, and retry if something fails.
+- **Everything important lives in PostgreSQL.** Redis only has the catalog cache and
+  the job queue. Cache keys include shop, country, language and a counter from
+  PostgreSQL, so to reset the cache we just bump the counter, no need to search keys.
+- **Works the same with a big catalog.** Cursor pagination, jobs in small batches and
+  indexed SQL, so memory and number of queries don't grow with the catalog.
+- **Sessions.** Customers and staff have separate sessions, HttpOnly cookies with the
+  `__Host-` prefix in production. Guests get a guest token per shop. An order status
+  link has a token that can only read that one order.
+- **Languages.** Website, emails and PDFs are in English, Estonian and Russian.
